@@ -22,6 +22,7 @@ const playgroundLoading = <p className="shell py-16 text-muted">Loading the play
 import { ScrollToTop } from './components/common/ScrollToTop'
 import { PythonPage } from './pages/PythonPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { AuthPage } from './pages/AuthPage'
 import { TermsPage } from './pages/TermsPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { GoogleAnalytics } from './components/common/GoogleAnalytics'
@@ -49,6 +50,8 @@ export default function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/sign-in/*" element={<AuthPage mode="sign-in" />} />
+        <Route path="/sign-up/*" element={<AuthPage mode="sign-up" />} />
         <Route path="/learn" element={<LearnPage />} />
         <Route path="/learn/stage/:stageId/test" element={<StageAssessmentPage />} />
         <Route path="/learn/sections/certifications" element={<CertificationsPage />} />

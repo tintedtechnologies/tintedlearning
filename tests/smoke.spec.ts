@@ -172,7 +172,7 @@ test('first lesson turns learning into saved evidence', async ({ page }) => {
   await evidence.fill('My music app takes in listening history and predicts songs I may enjoy.')
   await evidence.blur()
   await expect(evidence).toHaveValue('My music app takes in listening history and predicts songs I may enjoy.')
-  await expect(page.getByRole('button', { name: 'Sign in to save your progress' })).toBeEnabled()
+  await expect(page.getByRole('link', { name: 'Sign in to save your progress' })).toHaveAttribute('href', /\/sign-in\?redirect_url=/)
   await expect(page.getByRole('button', { name: 'Mark lesson complete' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Next lesson' })).toBeVisible()
   await expect(page.getByText('Learning loop')).toHaveCount(0)
@@ -264,7 +264,7 @@ test('guest plan route offers free continuation', async ({ page }) => {
   await page.goto('/dashboard?section=plan&goal=python-developer')
   await expect(page.getByRole('heading', { name: 'Choose how to continue' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Continue free' })).toHaveAttribute('href', /learn\/sections\/python/)
-  await expect(page.getByRole('button', { name: 'Save my plan' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Save my plan' })).toHaveAttribute('href', /\/sign-up\?redirect_url=/)
 })
 
 test('every learning goal resolves to ordered modules, projects, and evidence', async () => {
@@ -444,6 +444,26 @@ test('the ISC2 card says the free program closed and shows the exam as paid', as
 test('the public header has no sign-up prompt', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' })
   await expect(page.getByRole('button', { name: /^Sign up$/ })).toHaveCount(0)
+})
+
+test('sign-in and sign-up use dedicated pages and retain the return destination', async ({ page }) => {
+  const returnQuery = 'redirect_url=%2Fdashboard%3Fview%3Dplan'
+  await page.goto(`/sign-in?${returnQuery}`)
+  await expect(page.getByRole('heading', { name: /sign in/i }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: /sign up/i }).first()).toHaveAttribute('href', /\/sign-up.*redirect_url/)
+
+  await page.goto(`/sign-up?${returnQuery}`)
+  await expect(page.getByRole('heading', { name: /create your account|sign up/i }).first()).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Email address' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeEnabled()
+  await expect(page.getByRole('link', { name: /sign in/i }).first()).toHaveAttribute('href', /\/sign-in.*redirect_url/)
+})
+
+test('development sign-up on 127.0.0.1 switches to the working localhost origin', async ({ page }) => {
+  await page.goto('http://127.0.0.1:5173/sign-up?redirect_url=%2Fdashboard%3Fview%3Dplan')
+  await expect(page).toHaveURL(/http:\/\/localhost:5173\/sign-up/)
+  await expect(page.getByRole('textbox', { name: 'Email address' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeEnabled()
 })
 
 test('the Instagram link appears in the footer on public pages', async ({ page }) => {

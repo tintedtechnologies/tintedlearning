@@ -1,7 +1,8 @@
 import { BookOpen, ChevronDown, LogOut, Trash2 } from 'lucide-react'
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Show, SignInButton, useClerk, useUser } from '@clerk/react'
+import { Show, useClerk, useUser } from '@clerk/react'
 import { ConfirmDialog } from '../components/common/ConfirmDialog'
+import { UserAvatar } from '../components/common/UserAvatar'
 import { PlanBuilder } from '../components/learning/PlanBuilder'
 import { projectPlans } from '../data/projects'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -19,6 +20,16 @@ function planWriteErrorMessage(error: unknown, action: 'saved' | 'removed') {
     return `${field}${apiError.longMessage || apiError.message}`
   }).filter(Boolean)
   return details.length ? `Your plan could not be ${action} (HTTP ${error.status}): ${details.join(' ')}` : fallback
+}
+
+function accountDeleteErrorMessage(error: unknown) {
+  const fallback = 'Clerk could not delete the account. Please try again or manage the account from Clerk.'
+  if (!isClerkAPIResponseError(error)) return fallback
+  const details = error.errors.map((apiError) => {
+    const field = typeof apiError.meta?.paramName === 'string' ? `${apiError.meta.paramName}: ` : ''
+    return `${field}${apiError.longMessage || apiError.message}`
+  }).filter(Boolean)
+  return details.length ? `Clerk could not delete the account (HTTP ${error.status}): ${details.join(' ')}` : `Clerk could not delete the account (HTTP ${error.status}). ${fallback}`
 }
 
 const viewIds = ['overview', 'plan', 'settings'] as const
@@ -147,13 +158,20 @@ export function DashboardPage() {
     setDeleting(true)
     setAccountError('')
     try {
-      await user.delete()
-      await signOut()
+      try {
+        await user.delete()
+      } catch (error) {
+        setAccountError(accountDeleteErrorMessage(error))
+        return false
+      }
+      try {
+        await signOut()
+      } catch {
+        window.location.assign('/')
+        return true
+      }
       navigate('/')
       return true
-    } catch {
-      setAccountError('Clerk could not delete the account. Please try again or manage the account from Clerk.')
-      return false
     } finally {
       setDeleting(false)
     }
@@ -366,7 +384,7 @@ export function DashboardPage() {
       <section aria-labelledby="image-title" className="rounded-3xl border border-line bg-white p-6 shadow-soft">
         <h3 id="image-title" className="font-display text-2xl font-bold text-teal">Profile image</h3>
         <div className="mt-5 flex items-center gap-4">
-          <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gold text-2xl font-bold text-teal">{user?.imageUrl ? <img src={user.imageUrl} alt="Your profile" className="h-full w-full object-cover" /> : (user?.firstName?.[0] ?? 'L')}</span>
+          <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gold text-2xl font-bold text-teal"><UserAvatar hasImage={Boolean(user?.hasImage)} imageUrl={user?.imageUrl} name={user?.firstName || user?.username || user?.fullName || 'Learner'} /></span>
           <div>
             <p className="font-display text-xl font-bold text-teal">{user?.fullName ?? user?.username ?? 'Learner'}</p>
             <p className="mt-1 text-sm text-ink">Signed-in learner</p>
@@ -374,7 +392,7 @@ export function DashboardPage() {
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
           <label className="button button-secondary cursor-pointer">{uploading ? 'Uploading...' : 'Upload image'}<input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={uploading} onChange={(event) => { void uploadProfileImage(event.target.files?.[0]); event.currentTarget.value = '' }} /></label>
-          <button type="button" onClick={() => setConfirmAction('image')} disabled={uploading || !user?.imageUrl} className="button button-secondary disabled:opacity-40">Remove image</button>
+          <button type="button" onClick={() => setConfirmAction('image')} disabled={uploading || !user?.hasImage} className="button button-secondary disabled:opacity-40">Remove image</button>
         </div>
         {uploadError && <p className="mt-4 text-sm font-bold text-red-700" role="alert">{uploadError}</p>}
       </section>
@@ -387,10 +405,10 @@ export function DashboardPage() {
           <button type="button" disabled={progress.isSaving} onClick={() => setConfirmAction('clear')} className="button button-secondary justify-start disabled:opacity-50"><Trash2 size={16} className="mr-2" />{progress.isSaving ? 'Saving progress...' : 'Clear lesson progress'}</button>
           <button type="button" onClick={() => signOut()} className="button button-secondary justify-start"><LogOut size={16} className="mr-2" />Sign out</button>
         </div>
-        <div className="mt-8 rounded-2xl border border-red-100 bg-red-50 p-5">
-          <p className="font-bold text-red-700">Delete account</p>
-          <p className="mt-1 text-sm leading-6 text-ink">Permanently removes your account, plan and progress. This cannot be undone.</p>
-          <button type="button" disabled={deleting} onClick={() => setConfirmAction('delete')} className="button mt-4 border border-red-200 bg-white text-red-700 hover:bg-red-100 disabled:opacity-50"><Trash2 size={16} className="mr-2" />{deleting ? 'Deleting...' : 'Delete account'}</button>
+        <div className="mt-8 rounded-2xl border border-red-500/30 bg-red-950/50 p-5">
+          <p className="font-bold text-red-300">Delete account</p>
+          <p className="mt-1 text-sm leading-6 text-red-100">Permanently removes your account, plan and progress. This cannot be undone.</p>
+          <button type="button" disabled={deleting} onClick={() => setConfirmAction('delete')} className="button mt-4 border border-red-400/50 bg-red-950 text-red-100 hover:bg-red-900 disabled:opacity-50"><Trash2 size={16} className="mr-2" />{deleting ? 'Deleting...' : 'Delete account'}</button>
         </div>
       </section>
     </div>
@@ -399,7 +417,7 @@ export function DashboardPage() {
   const panels: Record<View, ReactNode> = { overview: overviewView, plan: planView, settings: settingsView }
 
   return <main className="shell max-w-6xl py-8 sm:py-12">
-    <Show when="signed-in" fallback={<section className="mx-auto max-w-xl rounded-3xl border border-line bg-white p-8 text-center shadow-soft"><p className="eyebrow">{guestPathTitle}</p><h1 className="mt-3 font-display text-4xl font-bold text-teal">Choose how to continue</h1><p className="mt-4 leading-7 text-ink">All curriculum content is free to browse without an account. Sign in only if you want Tinted Learning to remember your personalized plan and progress.</p><div className="mt-6 flex flex-wrap justify-center gap-3"><Link to={guestDestination} className="button button-primary">Continue free</Link><SignInButton mode="modal"><button type="button" className="button button-secondary">Save my plan</button></SignInButton></div></section>}>
+    <Show when="signed-in" fallback={<section className="mx-auto max-w-xl rounded-3xl border border-line bg-white p-8 text-center shadow-soft"><p className="eyebrow">{guestPathTitle}</p><h1 className="mt-3 font-display text-4xl font-bold text-teal">Choose how to continue</h1><p className="mt-4 leading-7 text-ink">All curriculum content is free to browse without an account. Sign in only if you want Tinted Learning to remember your personalized plan and progress.</p><div className="mt-6 flex flex-wrap justify-center gap-3"><Link to={guestDestination} className="button button-primary">Continue free</Link><Link to={`/sign-up?redirect_url=${encodeURIComponent('/dashboard?view=plan')}`} className="button button-secondary">Save my plan</Link></div></section>}>
       {!progress.isLoaded ? <section className="rounded-2xl border border-line bg-white p-8 text-center shadow-soft"><p className="font-bold text-teal">Loading your dashboard...</p></section> :
       <div className="space-y-8">
         <header>
@@ -407,7 +425,7 @@ export function DashboardPage() {
           <h1 className="mt-2 font-display text-4xl font-bold text-teal sm:text-5xl">Welcome back, {firstName}.</h1>
         </header>
 
-        <div role="tablist" aria-label="Dashboard views" className="flex gap-1 overflow-x-auto border-b border-line">
+        <div role="tablist" aria-label="Dashboard views" className="flex gap-1 border-b border-line">
           {viewIds.map((id, index) => {
             const selected = id === view
             return <button
