@@ -8,7 +8,7 @@ import automateARealTask from './automate-a-real-task'
 import analyzeAPublicDataset from './analyze-a-public-dataset'
 import buildForARealClient from './build-for-a-real-client'
 
-/** Portfolio projects, keyed by curriculum lesson id. */
+/** Guided projects, keyed by curriculum lesson id. */
 export const projectPlans: Record<string, ProjectPlan> = {
   'build-a-chatbot': buildAChatbot,
   'capstone-rag': capstoneRag,

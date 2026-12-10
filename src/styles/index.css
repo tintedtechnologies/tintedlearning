@@ -1,20 +1,36 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root { font-family: 'DM Sans', sans-serif; color: #183735; background: #f7f5ef; font-synthesis: none; }
+:root {
+  color-scheme: dark;
+  --page-bg: #0F1419;
+  --surface: #161B22;
+  --surface-raised: #21262D;
+  --text: #E6EDF3;
+  --muted: #9AA4B2;
+  --primary: #3FB950;
+  --accent: #58A6FF;
+  --line: #30363D;
+  font-family: 'Inter', sans-serif;
+  color: var(--text);
+  background: var(--page-bg);
+  font-synthesis: none;
+}
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; }
-button, a, input { font: inherit; }
+body { margin: 0; min-width: 320px; background: var(--page-bg); color: var(--text); }
+button, a, input, select, textarea { font: inherit; }
+code, pre, kbd, samp { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 button, a { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid #dea667; outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgb(88 166 255 / 22%) !important; }
 
 @layer components {
   .shell { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
   .button { @apply inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-bold transition-all duration-200; }
-  .button-primary { @apply bg-teal text-white shadow-sm hover:-translate-y-0.5 hover:bg-[#0c3432] hover:shadow-lg; }
+  .button-primary { @apply bg-teal text-cream shadow-sm hover:-translate-y-0.5 hover:bg-[#2EA043] hover:shadow-lg; }
   .button-secondary { @apply border border-teal/20 bg-white text-teal hover:-translate-y-0.5 hover:border-teal/40 hover:shadow-md; }
   .icon-button { @apply flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-teal; }
   .eyebrow { @apply text-xs font-bold uppercase tracking-[0.2em] text-muted; }
@@ -29,27 +45,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 @keyframes playground-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(222, 166, 103, 0.18); }
-  50% { box-shadow: 0 0 0 12px rgba(222, 166, 103, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgb(88 166 255 / 18%); }
+  50% { box-shadow: 0 0 0 12px rgb(88 166 255 / 0%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
-}
-
-.resume-print-document { display: none; }
-@media print {
-  body * { visibility: hidden !important; }
-  .resume-print-document, .resume-print-document * { visibility: visible !important; }
-  .resume-print-document { display: block; position: absolute; top: 0; left: 0; width: 100%; padding: 2.5rem; color: #183735; background: white; font-family: Arial, sans-serif; }
-  .resume-print-document header { border-bottom: 3px solid #183735; padding-bottom: 1rem; }
-  .resume-print-document h1 { margin: 0; color: #123f3d; font-size: 2.8rem; font-weight: 800; }
-  .resume-print-document header p { margin: 0.65rem 0 0; color: #52625f; font-size: 1.05rem; font-weight: 600; }
-  .resume-print-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(12rem, 0.6fr); gap: 2rem; margin-top: 1.5rem; }
-  .resume-print-document section { margin-bottom: 1.5rem; }
-  .resume-print-document h2 { margin: 0 0 0.6rem; border-bottom: 2px solid #dea667; padding-bottom: 0.35rem; color: #245b56; font-size: 1rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
-  .resume-print-document h3 { margin: 0.9rem 0 0.25rem; color: #245b56; font-size: 1.1rem; font-weight: 800; }
-  .resume-print-document p { margin: 0.3rem 0; font-size: 0.98rem; font-weight: 500; line-height: 1.6; }
 }
 
 /* Homepage: each screen snaps into place while the homepage is open. */
@@ -57,13 +58,24 @@ html.home-snap { scroll-snap-type: y proximity; scroll-padding-top: 5rem; }
 html.home-snap .home-screen { scroll-snap-align: start; }
 
 /* Homepage hero: a gentle rise-in on load and when the rotating word changes. */
-@keyframes home-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes home-rise { from { transform: translateY(10px); } to { transform: none; } }
 .home-rise { animation: home-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
-/* Homepage hero: soft warm and teal glows over the cream background. */
+/* Homepage hero: a quiet grid keeps the dark surface from reading as flat. */
 .home-hero {
-  background:
-    radial-gradient(60rem 30rem at 12% -8%, rgba(222, 166, 103, 0.22), transparent 62%),
-    radial-gradient(50rem 32rem at 92% 6%, rgba(220, 235, 231, 0.9), transparent 60%),
-    #f7f5ef;
+  background-color: var(--page-bg);
+  background-image: none;
 }
+
+a:not(.button) { color: var(--accent); }
+a:not(.button):hover { color: var(--primary); }
+.site-header a:not(.button) { color: var(--muted); }
+.site-header a:not(.button):hover { color: var(--accent); }
+h1.text-teal, h2.text-teal, h3.text-teal { color: var(--text) !important; }
+.bg-white { background-color: var(--surface) !important; }
+.bg-white\/70, .bg-white\/80 { background-color: var(--surface) !important; }
+.hover\:bg-white:hover, .group:hover .group-hover\:bg-white { background-color: var(--surface-raised) !important; }
+.bg-teal.text-white, .bg-gold.text-teal { color: var(--page-bg) !important; }
+.bg-teal.text-white:not(span):not(button):not(.button) { background-color: var(--surface) !important; color: var(--text) !important; }
+span.bg-teal.text-white, button.bg-teal.text-white, .button.bg-teal.text-white { background-color: var(--primary) !important; color: var(--page-bg) !important; }
+[class~="bg-[#173b38]"], [class~="bg-[#102f2e]"] { background-color: #0B1117 !important; }

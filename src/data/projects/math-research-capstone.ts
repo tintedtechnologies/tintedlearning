@@ -15,6 +15,24 @@ const plan: ProjectPlan = {
   lessons: ['calculus-and-gradients', 'optimization-and-training', 'probability-and-statistics', 'reporting-results', 'reading-research-papers'],
   tools: ['Python 3.12 or newer, with a virtual environment', 'Optional: matplotlib, for the chart', 'A text editor for the report'],
   time: 'about 5 hours',
+  workedExample: {
+    title: 'Take one gradient-descent step',
+    input: 'f(x) = (x - 3)^2\nf\'(x) = 2(x - 3)\nStart x = 0, learning rate = 0.1',
+    output: 'f\'(0) = -6\nx next = 0 - 0.1 × (-6) = 0.6\nf(0.6) = 5.76',
+    explanation: 'The negative derivative points toward the minimum at 3, so subtracting the learning-rate-scaled derivative moves x from 0 to 0.6.',
+  },
+  commonMistakes: [
+    { mistake: 'Adding the derivative instead of subtracting it.', fix: 'Use x next = x - learning rate × derivative; check that the first step moves toward the known minimum.' },
+    { mistake: 'Changing the start point or number of steps between learning rates.', fix: 'Hold those conditions fixed so the learning-rate effect is isolated.' },
+    { mistake: 'Claiming the result applies to every model after testing one function.', fix: 'State that the result applies to this function, start point, rates, and step count.' },
+  ],
+  quiz: [
+    { question: 'For gradient descent, how is the next position calculated?', options: ['x + learning rate × derivative', 'x - learning rate × derivative', 'x × derivative only', 'x + the function value'], answer: 1, explanation: 'Subtracting the scaled derivative moves against the slope toward a minimum.' },
+    { question: 'What should remain fixed when comparing learning rates?', options: ['Start point and number of steps', 'Only the chart color', 'The final answer', 'The function name'], answer: 0, explanation: 'Keeping other conditions fixed isolates the learning-rate change.' },
+    { question: 'What can this one-function experiment support?', options: ['A universal rule for all training', 'A result for the tested function and setup, with stated limits', 'A guarantee about production models', 'No conclusion at all'], answer: 1, explanation: 'The report should match the scope of the experiment and name its limitations.' },
+    { question: 'For f(x) = (x - 3)^2 at x = 0, what is the derivative?', options: ['-6', '0', '3', '6'], answer: 0, explanation: 'The derivative is 2(x - 3), which is 2(0 - 3) = -6.' },
+    { question: 'If the position jumps back and forth around the minimum, what is a sensible next experiment?', options: ['Change the start point and rate at the same time', 'Try a smaller learning rate while holding the start and steps fixed', 'Hide the oscillating run', 'Claim the function has no minimum'], answer: 1, explanation: 'Changing one condition at a time helps test whether the rate caused the oscillation.' },
+  ],
   requirements: [
     'A question written as something a run can answer',
     'Gradient descent written from scratch, with no optimization library',

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
 import { AboutPage } from './pages/AboutPage'
 import { WhyThisMattersPage } from './pages/WhyThisMattersPage'
@@ -21,12 +21,25 @@ const EmbeddingsPage = lazy(() => import('./pages/EmbeddingsPage').then((module)
 const playgroundLoading = <p className="shell py-16 text-muted">Loading the playground…</p>
 import { ScrollToTop } from './components/common/ScrollToTop'
 import { PythonPage } from './pages/PythonPage'
-import { PortfolioPage } from './pages/PortfolioPage'
-import { PortfolioSharePage } from './pages/PortfolioSharePage'
 import { DashboardPage } from './pages/DashboardPage'
 import { TermsPage } from './pages/TermsPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { GoogleAnalytics } from './components/common/GoogleAnalytics'
+
+function NotFoundPage() {
+  return (
+    <main className="shell py-16 text-center sm:py-24">
+      <p className="eyebrow">404</p>
+      <h1 className="section-title mt-3">We couldn't find that page.</h1>
+      <p className="mx-auto mt-4 max-w-xl text-lg leading-8 text-muted">The address may have changed, or the page may no longer be here.</p>
+      <nav aria-label="Suggested pages" className="mt-8 flex flex-wrap justify-center gap-3">
+        <Link to="/learn" className="button button-primary">Learn</Link>
+        <Link to="/playground" className="button button-secondary">Playground</Link>
+        <Link to="/about" className="button button-secondary">About</Link>
+      </nav>
+    </main>
+  )
+}
 
 export default function App() {
   return (
@@ -52,10 +65,8 @@ export default function App() {
         <Route path="/learn/chatbot-concepts" element={<Navigate to="/learn/large-language-models" replace />} />
         <Route path="/learn/:lessonId" element={<LessonPage />} />
         <Route path="/careers/*" element={<Navigate to="/learn" replace />} />
-        <Route path="/portfolio" element={<PortfolioPage />} />
-        <Route path="/portfolio/share" element={<PortfolioSharePage />} />
-        <Route path="/portfolio/example" element={<PortfolioPage />} />
-        <Route path="/portfolio/:trackId" element={<PortfolioPage />} />
+        <Route path="/portfolio" element={<Navigate to="/learn" replace />} />
+        <Route path="/portfolio/*" element={<Navigate to="/learn" replace />} />
         <Route path="/playground/python" element={<PythonPage />} />
         <Route path="/playground" element={<PlaygroundPage />} />
         <Route path="/playground/tokens" element={<Suspense fallback={playgroundLoading}><TokensPage /></Suspense>} />
@@ -70,7 +81,7 @@ export default function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
     </>

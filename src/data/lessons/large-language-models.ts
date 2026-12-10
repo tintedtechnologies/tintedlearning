@@ -123,7 +123,7 @@ const lesson: StructuredLesson = {
       options: [
         { text: 'Any of the three, in proportion to its probability', explanation: 'That describes temperature 1. At 0, the top option wins.' },
         { text: '" hours", because temperature 0 favors rare tokens', explanation: 'It is the other way round. Low temperature favors the most likely token.' },
-        { text: '" minutes", every time', explanation: 'At temperature 0 the most likely token is chosen on every run.' },
+        { text: '" minutes", the highest-probability token in this example', explanation: 'Temperature 0 uses the highest-probability token here, which is " minutes".' },
         { text: 'Nothing, because no option reaches 100%', explanation: 'The model always picks a token. Temperature only changes how it chooses.' },
       ],
       answer: 2,

@@ -24,7 +24,7 @@ const lesson: StructuredLesson = {
     'Prove the deployment meets its requirements, then remove everything cleanly',
   ],
   bigIdea: "Infrastructure as code, or IaC, describes every cloud resource in files kept with the app, so the whole system can be created, reviewed, changed and deleted by running them, as the Foundations lesson introduced. The capstone rebuilds the Study Tracker you assembled by hand over 15 lessons from one Terraform configuration, the infrastructure-as-code tool Google documents for Google Cloud, in a brand-new project. If you can delete everything and recreate it in minutes, you truly own the system.",
-  whyItMatters: "Ask a team that built its Google Cloud setup by hand to recreate it in a second project for production, and the answer is usually weeks of console screenshots, guessed settings and surprises nobody wrote down. A system described in Terraform can be rebuilt by anyone, reviewed in a pull request before it changes, and compared against what is actually running. That, with the diagram and decision record, turns a working project into a portfolio piece an employer can trust.",
+  whyItMatters: "Ask a team that built its Google Cloud setup by hand to recreate it in a second project for production, and the answer is usually weeks of console screenshots, guessed settings and surprises nobody wrote down. A system described in Terraform can be rebuilt by anyone, reviewed in a pull request before it changes, and compared against what is actually running. That, with the diagram and decision record, turns a working project into a work sample an employer can trust.",
   goalSections: [
     {
       heading: 'The architecture on one page',

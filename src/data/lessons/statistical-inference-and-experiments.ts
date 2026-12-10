@@ -132,7 +132,7 @@ const lesson: StructuredLesson = {
       question: 'In plain words, what does a p-value of 0.01 mean?',
       options: [
         { text: 'There is a 99 percent chance the schedule works', explanation: 'A p-value does not give the chance that a claim is true, so this reading is wrong.' },
-        { text: 'If the schedule made no difference, a gap this large would appear about 1 time in 100 by chance', explanation: 'That is the definition: the chance of a gap at least this large, assuming no real difference.' },
+        { text: 'If the schedule made no difference, a gap this large or larger would appear about 1 time in 100 by chance', explanation: 'A p-value is the probability of a result at least this extreme under the no-difference assumption, not the probability that the schedule works.' },
         { text: 'The result is 1 percent wrong', explanation: 'A p-value is not an error rate for the result.' },
         { text: 'The groups differ by 1 percent', explanation: 'The p-value is about chance, not the size of the difference.' },
       ],
@@ -154,7 +154,7 @@ const lesson: StructuredLesson = {
         { text: 'The schedule is important, because the p-value is tiny', explanation: 'A tiny p-value shows the gap is probably not zero. It does not show the gap matters.' },
         { text: 'The study proves the weekly group is better', explanation: 'The study shows a small gap in one direction. It does not prove anything about the better group.' },
         { text: 'Half a point cannot be measured', explanation: 'It can be measured. The question is whether it is large enough to matter.' },
-        { text: 'The gap is real but may be too small to matter, so judge it by whether half a point changes anything learners care about', explanation: 'Clear and important are different. Importance depends on the size of the gap and what it changes.' },
+        { text: 'The data provide evidence against a zero gap under the study assumptions, but half a point may be too small to matter', explanation: 'A tiny p-value is evidence against a zero-gap model under its assumptions, not proof of causation or practical importance.' },
       ],
       answer: 3,
     },

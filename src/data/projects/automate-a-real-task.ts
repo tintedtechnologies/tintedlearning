@@ -14,6 +14,38 @@ const plan: ProjectPlan = {
   lessons: ['python-basics', 'python-functions', 'python-files-and-errors', 'git-github'],
   tools: ['Python 3.12 or newer, installed from python.org or your system', 'A terminal', 'A folder of real files you are happy to sort, plus a copy for testing', 'A free GitHub account, to publish the script'],
   time: 'about 3 hours',
+  workedExample: {
+    title: 'Add expenses by category',
+    input: code`
+      import csv
+      from collections import defaultdict
+
+      rows = [
+          {"category": "food", "amount": "12.50"},
+          {"category": "transport", "amount": "3.20"},
+          {"category": "food", "amount": "8.75"},
+      ]
+      totals = defaultdict(float)
+      for row in rows:
+          totals[row["category"]] += float(row["amount"])
+      for category, total in sorted(totals.items()):
+          print(f"{category}: {total:.2f}")
+    `,
+    output: 'food: 21.25\ntransport: 3.20',
+    explanation: 'CSV fields arrive as text, so convert each amount before adding it and format the result to two decimal places.',
+  },
+  commonMistakes: [
+    { mistake: 'Testing a file-moving script on the only copy of real files.', fix: 'Run it on a duplicate folder first and use move/rename operations rather than deleting files.' },
+    { mistake: 'Adding CSV amount strings directly.', fix: 'Validate each row, convert the amount to a number, and report malformed rows clearly.' },
+    { mistake: 'Deleting files with an unknown extension.', fix: 'Move them to an `other` folder or leave them untouched and report that choice.' },
+  ],
+  quiz: [
+    { question: 'What is the safest first test for a script that moves files?', options: ['Run it on the original folder', 'Use a copy of the folder and inspect the result', 'Delete unfamiliar files first', 'Run it with administrator permissions'], answer: 1, explanation: 'A test copy makes mistakes reversible and protects the original files.' },
+    { question: 'What type does `csv.DictReader` return for an amount like `12.50`?', options: ['A string that must be validated and converted', 'A float automatically', 'A date', 'A file path'], answer: 0, explanation: 'CSV values are strings; parse and validate them before doing arithmetic.' },
+    { question: 'How should the sorter handle a file with no extension?', options: ['Delete it', 'Rename it to `.txt`', 'Put it in `other` or leave it unchanged', 'Stop the whole script'], answer: 2, explanation: 'An explicit fallback keeps unknown files safe and makes the behavior predictable.' },
+    { question: 'A CSV row has an amount such as `twelve`. What is the safest behavior?', options: ['Treat it as zero without recording anything', 'Report or log the bad row and continue according to a written rule', 'Delete the input CSV', 'Stop without explaining why'], answer: 1, explanation: 'A clear validation rule preserves the source and makes skipped data auditable.' },
+    { question: 'Why should a folder sorter check `path.is_file()` before moving an entry?', options: ['So it can move folders into themselves', 'So it only processes files and leaves directories alone', 'So it changes every file extension to `.txt`', 'So it can skip the test copy'], answer: 1, explanation: 'Restricting the operation to files prevents the sorter from moving its own output folders.' },
+  ],
   requirements: [
     'Sorts files in a folder by type, and never deletes a file',
     'Adds up spending from a CSV file, by category, and prints the totals',

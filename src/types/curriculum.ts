@@ -10,15 +10,6 @@ export interface GuidedProject {
   nextSteps: string[]
 }
 
-export interface PortfolioTrack {
-  id: string
-  title: string
-  description: string
-  deliverables: string[]
-  evidence: string[]
-  resources: LearningResource[]
-  tone: 'teal' | 'gold' | 'neutral'
-}
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced'
 export type LessonCategory =
   | 'AI Foundations'

@@ -39,10 +39,10 @@ const lesson: StructuredLesson = {
   goals: [
     'Combine every lesson in this section into one working app',
     'Write a README that lets a stranger run your app',
-    'Present the finished project as a portfolio piece',
+    'Present the finished project as a clear work sample',
   ],
   bigIdea: "The capstone turns the lessons of this section into one finished project: Study Tracker, tested, logged, containerized and documented, in a clean GitHub repository. Finished means someone who has never seen it can clone it, follow the README and have it running in minutes. That is also exactly what makes it worth showing to an employer.",
-  whyItMatters: "A hiring manager opens two portfolio links. The first is a folder of half-working scripts with no instructions. The second has a one-line description, a README with copy-and-paste setup, passing tests shown by a green CI badge, and a short list of what the author would improve next. The second person gets the interview, because they have shown they can finish something.",
+  whyItMatters: "A hiring manager reviews two project examples. The first is a folder of half-working scripts with no instructions. The second has a one-line description, a README with copy-and-paste setup, passing tests shown by a green CI badge, and a short list of what the author would improve next. The second person gets the interview, because they have shown they can finish something.",
   goalSections: [
     {
       heading: 'The finished app, file by file',
@@ -78,7 +78,7 @@ const lesson: StructuredLesson = {
       example: { language: 'text', filename: 'README.md', code: readme },
     },
     {
-      heading: 'Presenting it as a portfolio piece',
+      heading: 'Presenting the finished work',
       paragraphs: [
         "On GitHub, add a one-line description and topics such as `fastapi`, `sqlite` and `docker` in the repository's About box, and pin the repository to your profile. A CI badge in the README shows at a glance that the tests pass.",
         "Be ready to talk about it for two minutes: what it does, one decision you made and why, one bug you found and how, and what you would do next. Honest trade-offs impress more than claiming it is perfect.",

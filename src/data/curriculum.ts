@@ -1,4 +1,4 @@
-import type { CurriculumModule, CurriculumStage, Lesson, LearningResource, PortfolioTrack } from '../types/curriculum'
+import type { CurriculumModule, CurriculumStage, Lesson, LearningResource } from '../types/curriculum'
 import { advancedProviderCloudLessons } from './advancedProviderCloudLessons'
 import { applyCloudTrackPlan, cloudTrackOrder } from './cloudTrackPlan'
 import { engineeringExpansionLessons } from './engineeringExpansionLessons'
@@ -6,11 +6,11 @@ import { expansionSectionsLessons } from './expansionSectionsLessons'
 import { foundationsExpansionLessons } from './foundationsExpansionLessons'
 import { networkingIotLessons } from './networkingIotLessons'
 import { orientationLessons } from './orientationLessons'
-import { portfolioProjects } from './portfolioProjects'
 import { providerCloudLessons } from './providerCloudLessons'
 import { stageAssessments } from './stageAssessments'
 import { structuredLessons } from './lessons'
 import { readingMinutes } from './lessons/stats'
+import { lessonProjects } from './lessonProjects'
 
 const supportingResources = {
   foundations: [
@@ -107,7 +107,7 @@ const lessonCatalog: Lesson[] = [
   { id: 'statistical-inference-and-experiments', title: 'Statistical Inference and Experiments', description: 'Ask whether a gap could be chance, read a p-value and a confidence interval in plain words, and tell clear results from important ones.', duration: 12, difficulty: 'Advanced', category: 'Research', order: 4 },
   { id: 'mathematical-modeling-for-ai', title: 'Mathematical Modeling', description: 'Translate a real situation into variables, a formula, assumptions, and tests.', duration: 16, difficulty: 'Advanced', category: 'Math and Computing', order: 13 },
   { id: 'install-python-in-vs-code', title: 'Install Python in VS Code', description: 'Install Python on macOS, Windows, or Linux, add the VS Code Python extension, and run your first program.', duration: 6, difficulty: 'Beginner', category: 'Python', order: 1 },
-  { id: 'python-basics', title: 'Running Python and Values', description: 'Run a Python program and work with variables, values, and basic expressions.', duration: 8, difficulty: 'Beginner', category: 'Python', order: 1 },
+  { id: 'python-basics', title: 'Running Python and Values', description: 'Structure a Python file, run it locally, and work with variables, values, and basic expressions.', duration: 8, difficulty: 'Beginner', category: 'Python', order: 1 },
   { id: 'python-control-flow', title: 'Conditions and Loops', description: 'Use decisions and repetition to control what a Python program does.', duration: 9, difficulty: 'Beginner', category: 'Python', order: 2 },
   { id: 'python-functions', title: 'Functions and Reusable Code', description: 'Package instructions into functions that accept inputs and return results.', duration: 9, difficulty: 'Beginner', category: 'Python', order: 3 },
   { id: 'python-data-structures', title: 'Python Data Structures', description: 'Work with lists, dictionaries, tuples, sets, and the data AI programs use.', duration: 12, difficulty: 'Beginner', category: 'Python', order: 4 },
@@ -205,12 +205,13 @@ const lessonCatalog: Lesson[] = [
 
 // Foundations cloud and programming lessons are written at true beginner level.
 const beginnerFoundationIds = new Set(['cloud-fundamentals', 'iam-security', 'cloud-storage-compute', 'cloud-networking', 'containers-serverless', 'ci-cd', 'infrastructure-as-code', 'programming-and-data-workflows', 'networking-how-devices-connect', 'networking-ip-addresses-and-subnets', 'networking-dns-names-to-addresses', 'networking-ports-and-protocols', 'networking-troubleshooting-a-connection', 'iot-what-is-it', 'iot-sensors-and-readings', 'iot-connectivity-choices', 'iot-device-messages', 'iot-security-basics'])
+const programmingFundamentalLessonIds = ['install-python-in-vs-code', 'python-basics', 'python-control-flow', 'python-functions', 'programming-and-data-workflows']
 
 // Reading time for rewritten lessons is calculated from their word count, never typed by hand.
 export const lessons: Lesson[] = lessonCatalog.map(applyCloudTrackPlan).map((lesson) => {
   const structured = structuredLessons[lesson.id]
   if (!structured) return lesson
-  return { ...lesson, duration: readingMinutes(structured), difficulty: beginnerFoundationIds.has(lesson.id) ? 'Beginner' : lesson.difficulty }
+  return { ...lesson, duration: readingMinutes(structured, lessonProjects[lesson.id]), difficulty: beginnerFoundationIds.has(lesson.id) ? 'Beginner' : lesson.difficulty }
 })
 
 const resource = (title: string, provider: string, description: string, url: string): LearningResource => ({ title, provider, description, url })
@@ -244,8 +245,9 @@ const modulePrerequisites: Record<string, string[]> = {
   'iot-foundations': ['Basic computer use. Python basics help for the reading and message exercises.', 'Networking Foundations is helpful for the connection and security lessons.'],
   'ai-fundamentals': ['No prior AI knowledge.'],
   'computing-math': ['AI fundamentals or equivalent curiosity about how software learns.'],
+  'programming-fundamentals': ['Basic computer use: files, folders, and opening a terminal. No prior programming is required.'],
   'research-methods': ['Probability and statistics for AI from the Math section.', 'Python basics: functions, loops and reading files.'],
-  python: ['Basic computer use: files, folders, and opening a terminal.', 'No prior Python or advanced mathematics is required.', 'A computer with Python 3.12+ and a text editor or VS Code.', 'Willingness to type, run, and modify small programs before moving to AI-specific code.'],
+  python: ['Programming Fundamentals or equivalent experience running small Python programs with values, conditions, and functions.', 'A computer with Python 3.12+ and a text editor or VS Code.'],
   'git-github': ['A small Python project or willingness to create one.', 'A GitHub account for publishing work.'],
   'linux-cli': ['Basic computer use and a willingness to use a terminal.'],
   'apis-rest': ['Python basics and functions.', 'Basic request/response vocabulary.'],
@@ -326,9 +328,10 @@ export const curriculumStages: CurriculumStage[] = [
     description: 'Build the mental models, programming habits, and working environment that make later engineering concepts stick.',
     modules: [
       moduleWithLessons('ai-fundamentals', 'AI fundamentals', 'Understand what AI is, how learning systems work, and how to frame useful problems.', lessons.filter((lesson) => lesson.category === 'AI Foundations'), sourceMapResources.foundations),
-      moduleWithLessons('computing-math', 'Computing and math', 'Build intuition for algorithms, data, probability, vectors, matrices, and optimization.', lessons.filter((lesson) => lesson.category === 'Math and Computing'), sourceMapResources.math),
-      moduleWithLessons('python', 'Python', 'Learn Python from the ground up: write scripts, organize data, call APIs, handle errors, and build the application code used throughout the AI pathway.', lessons.filter((lesson) => lesson.category === 'Python'), sourceMapResources.python),
-      moduleWithLessons('git-github', 'Git and GitHub', 'Track changes, collaborate, review code, and publish a portfolio of your work.', lessonIds('git-github'), sourceMapResources.git),
+      moduleWithLessons('computing-math', 'Computing and math', 'Build intuition for algorithms, data, probability, vectors, matrices, and optimization.', lessons.filter((lesson) => lesson.category === 'Math and Computing' && lesson.id !== 'programming-and-data-workflows'), sourceMapResources.math),
+      moduleWithLessons('programming-fundamentals', 'Programming Fundamentals', 'Set up Python, learn core programming constructs, and connect them to repeatable data workflows.', lessonsInOrder(...programmingFundamentalLessonIds), sourceMapResources.python),
+      moduleWithLessons('python', 'Python Essentials', 'Work with collections, files, errors, packages, text, CSV data, and a beginner checkpoint.', lessons.filter((lesson) => lesson.category === 'Python' && !programmingFundamentalLessonIds.includes(lesson.id)), sourceMapResources.python),
+      moduleWithLessons('git-github', 'Git and GitHub', 'Track changes, collaborate, review code, and publish your work to GitHub.', lessonIds('git-github'), sourceMapResources.git),
       moduleWithLessons('linux-cli', 'Linux and the CLI', 'Navigate systems, automate repeatable work, and understand the environment where software runs.', lessonIds('linux-cli'), sourceMapResources.linux),
     ],
   },
@@ -347,7 +350,7 @@ export const curriculumStages: CurriculumStage[] = [
       moduleWithLessons('logging', 'Logging', 'Record what Study Tracker does so you can find problems later.', lessonIds('logging'), sourceMapResources.testing),
       moduleWithLessons('docker', 'Docker', 'Package Study Tracker so it runs the same way on any computer.', lessonIds('docker'), sourceMapResources.docker),
       moduleWithLessons('team-practice', 'Planning and teamwork', 'Work in small changes, define done, plan against capacity, and review code well.', lessonIds('planning-small-changes', 'code-review-and-teamwork'), sourceMapResources.git),
-      moduleWithLessons('software-engineering-capstone', 'Capstone', 'Finish and ship Study Tracker as a portfolio piece.', lessonIds('software-engineering-capstone'), sourceMapResources.git),
+      moduleWithLessons('software-engineering-capstone', 'Capstone', 'Finish and ship Study Tracker as a complete project.', lessonIds('software-engineering-capstone'), sourceMapResources.git),
     ],
   },
   {
@@ -411,10 +414,10 @@ export const curriculumStages: CurriculumStage[] = [
     ],
   },
   {
-    id: 'projects', eyebrow: 'Stage 08', title: 'Projects', tone: 'teal', learnerOutcome: { understand: 'How to turn learning into complete, inspectable work.', build: 'A portfolio project with documentation, tests, deployment, and evaluation.', show: 'A public project, evidence of decisions, and a clear explanation of what you would improve next.' },
+    id: 'projects', eyebrow: 'Stage 08', title: 'Projects', tone: 'teal', learnerOutcome: { understand: 'How to turn learning into complete, inspectable work.', build: 'A complete project with documentation, tests, deployment, and evaluation.', show: 'A tested project, evidence of decisions, and a clear explanation of what you would improve next.' },
     description: 'Prove what you can build and explain. Each project should leave behind code, evidence, and architectural decisions.',
     modules: [
-      moduleWithLessons('starter-project', 'Starter project', 'Automate a real chore with Python: the first portfolio piece after Python.', lessonIds('automate-a-real-task')),
+      moduleWithLessons('starter-project', 'Starter project', 'Automate a real chore with Python: the first complete project after Python.', lessonIds('automate-a-real-task')),
       moduleWithLessons('developer-project', 'AI Developer project', 'Ship a chatbot people can use: a web page, streaming, limits, safe logs and a container.', lessonIds('build-a-chatbot')),
       moduleWithLessons('engineer-project', 'AI Engineer project', 'Build a knowledge assistant or tool-using system with evaluation, guardrails, and observability.', lessonIds('capstone-rag', 'capstone-agent')),
       moduleWithLessons('architecture-project', 'Evaluate an AI system', 'Measure an AI assistant against a test set, compare two versions and report what changed.', lessonIds('capstone-evaluation')),
@@ -458,18 +461,6 @@ export const curriculumStages: CurriculumStage[] = [
 ]
 
 export const curriculumModules = curriculumStages.flatMap((stage) => stage.modules)
-
-export const portfolioTracks: PortfolioTrack[] = [
-  {
-    id: 'ai-system-evaluation', title: 'Evaluate and operate an AI system', tone: 'teal',
-    description: 'Build a provider-neutral evaluation harness that makes quality, safety, latency, cost, and failure modes visible before an AI feature reaches users.',
-    deliverables: ['A representative evaluation case set', 'A versioned rubric and deterministic checks', 'Baseline and candidate comparison results', 'Failure taxonomy and red-team cases', 'Threat model with mitigations and residual risks', 'README with reproduction, limitations, and operating plan'],
-    evidence: ['The same case set runs against multiple versions', 'Results include quality, safety, latency, and cost signals', 'High-severity failures have owners and mitigations', 'Provider, model, prompt, retrieval, and evaluator versions are recorded', 'The harness can run locally without exposing secrets or private data', 'The portfolio explains what the evaluation cannot prove'],
-    resources: [resource('Full Stack Deep Learning', 'FSDL', 'Study evaluation, observability, deployment, and the full lifecycle of AI applications.', 'https://fullstackdeeplearning.com/llm-bootcamp/'), resource('MLflow evaluation', 'MLflow', 'Explore evaluation datasets, scorers, traces, and monitoring for generative AI applications.', 'https://mlflow.org/docs/latest/genai/eval-monitor/'), resource('OWASP GenAI Top 10', 'OWASP', 'Review current risks such as prompt injection, sensitive information disclosure, excessive agency, and unbounded consumption.', 'https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/')],
-  },
-]
-
-export { portfolioProjects }
 
 export function getModuleProgress(module: CurriculumModule, completedLessonIds: string[]) {
   const completed = module.lessons.filter((lesson) => completedLessonIds.includes(lesson.id)).length

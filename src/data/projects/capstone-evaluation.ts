@@ -15,6 +15,24 @@ const plan: ProjectPlan = {
   lessons: ['evaluating-ai-responses', 'ai-observability', 'hallucinations', 'data-and-evaluation', 'probability-and-statistics'],
   tools: ['Python 3.12 or newer, with a virtual environment', 'The document assistant from the knowledge-assistant project', 'A simple text editor for the report'],
   time: 'about 5 hours',
+  workedExample: {
+    title: 'Compare two versions on one fixed test set',
+    input: 'Test questions: 12\nVersion A passes: 8\nVersion B passes: 10\nChanged questions: 3',
+    output: 'Version A: 8/12 (66.7%)\nVersion B: 10/12 (83.3%)\nDifference: +16.6 percentage points\nNext: inspect all 3 changed questions before judging the result.',
+    explanation: 'The pass-rate change is a useful summary, but the question-level changes and small sample size determine what can safely be concluded.',
+  },
+  commonMistakes: [
+    { mistake: 'Changing the test set between versions.', fix: 'Run both versions on the same saved questions and expected results.' },
+    { mistake: 'Choosing the scoring rule after seeing the outputs.', fix: 'Write the rule first and apply it unchanged to every version.' },
+    { mistake: 'Claiming a major improvement from one aggregate percentage.', fix: 'Inspect changed questions and state the uncertainty from a small test set.' },
+  ],
+  quiz: [
+    { question: 'What must stay the same when comparing versions A and B?', options: ['The model provider only', 'The test questions and scoring rule', 'The number of report sections', 'The person running the script'], answer: 1, explanation: 'Keeping the test set and scoring rule fixed makes the comparison meaningful.' },
+    { question: 'Why inspect each question whose result changed?', options: ['The overall pass rate already explains every failure', 'An aggregate can hide a regression and an improvement', 'Changed questions should be removed', 'The scoring rule should be rewritten'], answer: 1, explanation: 'Question-level review shows what got better and what got worse.' },
+    { question: 'What is an honest conclusion from only 12 questions?', options: ['A small difference proves a general improvement', 'The result is certain if the score is higher', 'Report the observed difference and note the sample-size limits', 'Ignore the test set'], answer: 2, explanation: 'A small test set is evidence, not proof; describe its limits.' },
+    { question: 'What should the test set include for a document assistant?', options: ['Only easy questions with an answer', 'Answerable questions and questions that should be refused', 'Only questions that match exact wording', 'Questions chosen after seeing model B results'], answer: 1, explanation: 'The evaluation must test both supported answers and correct refusals.' },
+    { question: 'Version B has a higher pass rate. What else should the report record?', options: ['Which questions changed and the exact versions tested', 'Only the best-looking answer', 'A new scoring rule for version B', 'The questions that failed, removed from the report'], answer: 0, explanation: 'Question-level outcomes and version details make the comparison reproducible.' },
+  ],
   requirements: [
     'A test set with at least 12 questions, some of which should be refused',
     'A scoring rule that is written down before any version is run, and applied the same way to every answer',

@@ -25,7 +25,7 @@ export interface LearningPlanProfile {
 
 export const goalOptions: { id: LearningGoal; title: string; description: string }[] = [
   { id: 'explore-ai', title: 'Explore AI', description: 'Build a practical foundation and discover which technical direction fits.' },
-  { id: 'python-developer', title: 'Python Developer', description: 'Build maintainable Python software with testing, APIs, data, and a portfolio project.' },
+  { id: 'python-developer', title: 'Python Developer', description: 'Build maintainable Python software with testing, APIs, data, and a guided project.' },
   { id: 'ai-mathematics', title: 'AI Mathematics & Research', description: 'Build mathematical foundations for modeling, optimization, inference, and reproducible AI experiments.' },
   { id: 'technical-leadership', title: 'Technical Leadership & Communication', description: 'Learn to understand customers, plan ambiguous work, communicate decisions, and build alignment.' },
   { id: 'ai-developer', title: 'AI Developer', description: 'Build dependable applications that use model APIs and local models.' },
@@ -51,11 +51,11 @@ export const objectiveOptions: { id: LearningObjective; title: string }[] = [
   { id: 'career-change', title: 'Prepare for a new role' },
   { id: 'current-role', title: 'Grow in my current role' },
   { id: 'certification', title: 'Prepare for certification' },
-  { id: 'build-project', title: 'Build a portfolio project' },
+  { id: 'build-project', title: 'Complete a guided project' },
 ]
 
-const foundations = ['ai-fundamentals', 'computing-math', 'python', 'git-github', 'linux-cli']
-const practicalFoundations = ['ai-fundamentals', 'python', 'git-github', 'linux-cli']
+const foundations = ['ai-fundamentals', 'computing-math', 'programming-fundamentals', 'python', 'git-github', 'linux-cli']
+const practicalFoundations = ['ai-fundamentals', 'programming-fundamentals', 'python', 'git-github', 'linux-cli']
 const software = ['apis-rest', 'http-networking', 'databases-sql', 'data-structures', 'testing-debugging', 'docker']
 const aiEngineering = ['llms', 'prompting', 'ai-apis', 'observability']
 const cloudCore = ['cloud-fundamentals']
@@ -81,6 +81,8 @@ function projectModule(goal: LearningGoal) {
   if (goal === 'ai-architect') return ['architecture-project']
   return ['developer-project']
 }
+
+const projectModuleIds = new Set(['starter-project', 'developer-project', 'engineer-project', 'architecture-project', 'math-project', 'data-project', 'client-project'])
 
 function objectiveModules(profile: LearningPlanProfile) {
   if (profile.goal === 'technical-leadership') return []
@@ -144,8 +146,8 @@ export function getLearningPlanModules(profile: LearningPlanProfile): Curriculum
   const starts = startingModules(profile.experience)
   const moduleIdsByGoal: Record<LearningGoal, string[]> = {
     'explore-ai': [...starts, 'llms', 'prompting', 'developer-project'],
-    'python-developer': ['python', ...software, 'developer-project'],
-    'ai-mathematics': ['ai-fundamentals', 'computing-math', 'python', 'data-structures', 'testing-debugging', 'math-project'],
+    'python-developer': ['programming-fundamentals', 'python', ...software, 'developer-project'],
+    'ai-mathematics': ['ai-fundamentals', 'computing-math', 'programming-fundamentals', 'python', 'data-structures', 'testing-debugging', 'math-project'],
     'technical-leadership': ['customer-discovery', 'scope-and-requirements', 'value-and-business-cases', 'consultative-selling', 'solution-storytelling', 'commercial-practice', 'communication', 'planning-and-execution', 'collaboration-and-influence', 'leadership-systems', 'leadership-practicum'],
     'ai-developer': [...starts, ...software, 'llms', 'prompting', 'ai-apis', 'developer-project'],
     'ai-engineer': [...starts, ...software, ...aiEngineering, 'engineer-project'],
@@ -157,7 +159,8 @@ export function getLearningPlanModules(profile: LearningPlanProfile): Curriculum
     if (preference === 'known') selectedIds.delete(moduleId)
     else selectedIds.add(moduleId)
   })
-  return curriculumModules.filter((module) => selectedIds.has(module.id))
+  const modulesById = new Map(curriculumModules.map((module) => [module.id, module] as const))
+  return Array.from(selectedIds, (moduleId) => modulesById.get(moduleId)).filter((module): module is CurriculumModule => module !== undefined)
 }
 
 export function getPlanEvidence(goal: LearningGoal) {
@@ -184,7 +187,7 @@ export function getGoalTitle(goal: LearningGoal) {
   return goalOptions.find((option) => option.id === goal)?.title ?? 'Learning plan'
 }
 /**
- * The Projects that produce each goal's portfolio evidence. A plan's Projects step lists these, so the plan
+ * The Projects that build each goal's practical evidence. A plan's Projects step lists these, so the plan
  * ends in finished work rather than only lessons. Each id is a project lesson in the Projects section.
  */
 export const projectsByGoal: Record<LearningGoal, string[]> = {
@@ -196,4 +199,13 @@ export const projectsByGoal: Record<LearningGoal, string[]> = {
   'ai-engineer': ['capstone-rag', 'capstone-agent', 'capstone-evaluation'],
   'cloud-engineer': ['build-a-chatbot'],
   'ai-architect': ['capstone-evaluation', 'build-for-a-real-client'],
+}
+
+export function getLearningPlanContents(profile: LearningPlanProfile) {
+  const selectedModules = getLearningPlanModules(profile)
+  const projects = [...projectsByGoal[profile.goal], ...selectedModules.filter((module) => projectModuleIds.has(module.id)).flatMap((module) => module.lessons.map((lesson) => lesson.id))]
+  return {
+    modules: selectedModules.filter((module) => !projectModuleIds.has(module.id)),
+    projects: [...new Set(projects)],
+  }
 }

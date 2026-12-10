@@ -8,7 +8,7 @@ const lesson: StructuredLesson = {
     'Explain what the assistant wrote and what you checked, in a README another person can follow',
   ],
   bigIdea: 'A finished vibe-coded project is one you can explain. Every function has a test, every change has a checkpoint, and the README says what the tool does, how it was built and what you checked. The assistant wrote much of the code, but you own the result, so you must be able to explain and defend it.',
-  whyItMatters: 'A portfolio piece built with an assistant is only worth showing if you can answer questions about it. An interviewer may ask why a function returns a new list, or how the tool handles a missing file. Working through the steps in this section gives you those answers, and the README records them. A reviewer who clones the project and runs it in five minutes will trust the rest of the work more than any claim in a cover letter.',
+  whyItMatters: 'A project built with an assistant is only worth sharing if you can answer questions about it. An interviewer may ask why a function returns a new list, or how the tool handles a missing file. Working through the steps in this section gives you those answers, and the README records them. A reviewer who clones the project and runs it in five minutes will trust the rest of the work more than any claim in a cover letter.',
   goalSections: [
     {
       heading: 'Building the tool with the steps from this section',
@@ -137,7 +137,7 @@ const lesson: StructuredLesson = {
       answer: 2,
     },
     {
-      question: 'What makes a vibe-coded project worth showing in a portfolio?',
+      question: 'What makes a vibe-coded project reliable?',
       options: [
         { text: 'It was built in one long prompt', explanation: 'Speed is not the evidence. Evidence is the tests, the checkpoints and the explanation.' },
         { text: 'You can explain what each part does, show the tests and describe the process honestly', explanation: 'Yes. The explanation and evidence are what a reviewer can check.' },

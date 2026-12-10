@@ -20,15 +20,15 @@ const courseAccess = [
   },
   {
     figure: '32% (2023-24)',
-    text: 'of high schools where Black and Latino students make up more than three-quarters of enrollment offer calculus. Schools with fewer of those students are 18 percentage points more likely to offer it.',
-    source: 'U.S. Department of Education, Office for Civil Rights, 2023-24 Civil Rights Data Collection, analyzed by Gopalan and Frankenberg',
-    url: 'https://www.advancedequity.org/briefs/a-second-look-202324crdc',
+    text: 'of high schools where Black and Latino students make up more than three-quarters of enrollment offer calculus. Among schools where they make up less than one-quarter of enrollment, the rate is 18 percentage points higher.',
+    source: 'Primary source: U.S. Department of Education, Office for Civil Rights, 2023-24 CRDC',
+    url: 'https://civilrightsdata.ed.gov/data',
   },
   {
     figure: '51% and 45% (2023-24)',
     text: 'of all U.S. high schools offered computer science and calculus, respectively, in 2023-24. Nearly half of high schools did not offer computer science.',
-    source: 'U.S. Department of Education, Office for Civil Rights, 2023-24 Civil Rights Data Collection, analyzed by Gopalan and Frankenberg',
-    url: 'https://www.advancedequity.org/briefs/a-second-look-202324crdc',
+    source: 'Primary source: U.S. Department of Education, Office for Civil Rights, 2023-24 CRDC',
+    url: 'https://civilrightsdata.ed.gov/data',
   },
 ]
 
@@ -41,14 +41,15 @@ const resourceAccess = [
   },
   {
     figure: 'About 1 in 5 (2026)',
-    text: 'Among teens who use chatbots, about 1 in 5 in households under $30,000 do all or most of their schoolwork with them, compared with 7% in households over $75,000.',
+    context: 'Among teens who use chatbots',
+    text: 'Teens in households earning less than $30,000 a year say they do all or most of their schoolwork with chatbots\' help. A similar share of teens in households earning $30,000 to under $75,000 say this, compared with 7% of teens in households earning $75,000 or more.',
     source: 'Pew Research Center, 2026 survey of 1,458 teens ages 13 to 17, conducted September 25 to October 9, 2025',
     url: 'https://www.pewresearch.org/internet/2026/02/24/demographic-differences-in-how-teens-use-and-view-ai/',
   },
   {
     figure: 'About 6 in 10 (2026)',
-    text: 'Black or Hispanic teens have used chatbots for help with schoolwork. This counts any use, not only doing all or most of the work, and it covers Black and Hispanic teens together.',
-    source: 'Pew Research Center, 2026',
+    text: 'About 6 in 10 Black or Hispanic teens say they have used chatbots to get help with schoolwork, compared with roughly half of White teens. This counts any use, not only doing all or most of the work, and the Black and Hispanic figures are reported together.',
+    source: 'Pew Research Center, 2026 survey of 1,458 teens ages 13 to 17, conducted September 25 to October 9, 2025',
     url: 'https://www.pewresearch.org/internet/2026/02/24/demographic-differences-in-how-teens-use-and-view-ai/',
   },
 ]
@@ -59,7 +60,11 @@ const sources = [
     url: 'https://www.rand.org/pubs/commentary/2024/08/five-charts-that-tell-us-about-the-state-of-public.html',
   },
   {
-    text: 'Gopalan and Frankenberg, "A Second Look at the 2023-24 Civil Rights Data Collection," AdvancED Equity (analysis of the federal data)',
+    text: 'U.S. Department of Education, Office for Civil Rights, 2023-24 Civil Rights Data Collection (primary data source)',
+    url: 'https://civilrightsdata.ed.gov/data',
+  },
+  {
+    text: 'Gopalan and Frankenberg, "A Second Look at the 2023-24 Civil Rights Data Collection," AdvancED Equity (secondary analysis of the federal data)',
     url: 'https://www.advancedequity.org/briefs/a-second-look-202324crdc',
   },
   {
@@ -82,9 +87,10 @@ const sources = [
 
 const linkClass = 'font-bold text-teal underline decoration-gold decoration-2 underline-offset-4 hover:text-gold'
 
-function EvidenceRow({ figure, text, source, url }: { figure: string; text: string; source: string; url: string }) {
+function EvidenceRow({ figure, context, text, source, url }: { figure: string; context?: string; text: string; source: string; url: string }) {
   return (
     <li className="flex flex-col items-center gap-3 border-t border-line pt-6 text-center">
+      {context && <p className="text-sm font-bold text-muted">{context}</p>}
       <p className="font-display text-3xl font-bold leading-tight text-teal">{figure}</p>
       <p className="mx-auto max-w-2xl text-base leading-7 text-ink">{text}</p>
       <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center text-sm font-bold text-teal hover:text-gold">{source}<ExternalLink size={15} className="ml-2" /></a>

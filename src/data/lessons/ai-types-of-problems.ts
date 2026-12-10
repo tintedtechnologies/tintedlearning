@@ -129,7 +129,7 @@ const lesson: StructuredLesson = {
       question: 'A café wants to know how many coffees it will sell tomorrow. What kind of problem is this?',
       options: [
         { text: 'Classification', explanation: 'The answer is a count, not a category.' },
-        { text: 'Regression', explanation: 'Yes. A count on a continuous scale is a regression problem.' },
+        { text: 'Regression', explanation: 'Yes. The target is a numeric count, which is commonly treated as a regression problem; count-specific models can also be used.' },
         { text: 'Clustering', explanation: 'Clustering finds groups. This asks for a number.' },
         { text: 'Reinforcement learning', explanation: 'That is a different kind of learning, about rewards over time, and this question does not describe it.' },
       ],

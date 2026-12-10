@@ -116,7 +116,7 @@ export function FeedbackButton() {
           setFieldErrors({})
           setIsOpen(true)
         }}
-        className="fixed bottom-4 right-4 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full bg-gold text-sm font-bold text-teal shadow-soft transition-transform hover:-translate-y-0.5 sm:bottom-6 sm:right-6 sm:w-auto sm:gap-2 sm:px-4"
+        className="fixed bottom-4 right-4 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full bg-gold text-sm font-bold text-cream shadow-soft transition-transform hover:-translate-y-0.5 sm:bottom-6 sm:right-6 sm:w-auto sm:gap-2 sm:px-4"
         aria-label="Share feedback"
       >
         <MessageCircle size={18} aria-hidden="true" />
@@ -125,7 +125,7 @@ export function FeedbackButton() {
 
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-teal/70 p-4 backdrop-blur-sm sm:p-8"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-cream/90 p-4 backdrop-blur-sm sm:p-8"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setIsOpen(false)
           }}

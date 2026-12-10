@@ -1,5 +1,5 @@
 /**
- * A portfolio project, laid out as CLAUDE.md's Projects section describes. Projects have no quiz.
+ * A guided project, laid out as CLAUDE.md's Projects section describes, with a self-check quiz.
  * Milestone code must run as written. Each project names the lessons it uses, which must exist.
  */
 export interface ProjectMilestone {
@@ -26,6 +26,9 @@ export interface ProjectPlan {
   tools: string[]
   /** An honest estimate of build time, such as "about 4 hours". */
   time: string
+  workedExample: { title: string; input: string; output: string; explanation: string }
+  commonMistakes: [{ mistake: string; fix: string }, { mistake: string; fix: string }, { mistake: string; fix: string }]
+  quiz: [ProjectQuizQuestion, ProjectQuizQuestion, ProjectQuizQuestion, ProjectQuizQuestion, ProjectQuizQuestion]
   /** What the finished project must do, as a short checklist. */
   requirements: string[]
   /** 4 to 6 milestones. Projects after the first give one or two sentences of hints, and show code only for something new. */
@@ -41,4 +44,11 @@ export interface ProjectPlan {
   /** How to describe the project in an interview: the choice behind the code, not just what it does. */
   interviewGuidance: string
   stretchGoals: string[]
+}
+
+export interface ProjectQuizQuestion {
+  question: string
+  options: string[]
+  answer: number
+  explanation: string
 }

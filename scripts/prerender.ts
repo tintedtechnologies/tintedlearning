@@ -10,9 +10,9 @@ const siteUrl = process.env.VITE_SITE_URL || 'https://tintedlearning.com'
 const shareImage = `${siteUrl}/tintedlearninglogo.png`
 
 const publicPages = [
-  { path: '/', title: 'Learn tech without the overwhelm', description: 'Free, friendly tech education, from first code to AI, with plain-language lessons, interactive practice, and portfolio projects.' },
+  { path: '/', title: 'Learn tech without the overwhelm', description: 'Free, friendly tech education, from first code to AI, with plain-language lessons, interactive practice, and guided projects.' },
   { path: '/learn', title: 'Learn', description: 'Explore independent sections in AI, math, Python, research, software engineering, AI engineering, cloud, security, and certifications.' },
-  { path: '/about', title: 'About Tinted Learning', description: 'Tinted Learning is a free way into tech for learners who have been left out of technical education, with browser practice and portfolio projects.' },
+  { path: '/about', title: 'About Tinted Learning', description: 'Tinted Learning is a free way into tech for learners who have been left out of technical education, with browser practice and guided projects.' },
   { path: '/why-this-matters', title: 'Why this matters', description: 'For Black students and students without the resources to learn computing, the gap starts in school. The sourced evidence, with links to each study.' },
   { path: '/playground', title: 'AI Playgrounds', description: 'Practice AI concepts through interactive Python, tokens, context, temperature, prompting, embeddings, and agent experiments.' },
   { path: '/playground/python', title: 'Python playground', description: 'Practice Python in your browser without installing anything. Start with a guided exercise, change the code, and run it.' },
@@ -22,7 +22,6 @@ const publicPages = [
   { path: '/playground/prompt-builder', title: 'Prompt builder', description: 'Shape the role, task, context, and output of a prompt, and see how a clearer request reads.' },
   { path: '/playground/embeddings', title: 'Embeddings playground', description: 'Compare the meaning of sentences with a small embedding model that runs locally in your browser.' },
   { path: '/playground/agents', title: 'AI agents playground', description: 'Watch an agent plan, act, and check its work, and decide whether to approve or deny its next action.' },
-  { path: '/portfolio', title: 'Portfolio Studio', description: 'Turn your learning into public projects, useful artifacts, and evidence of how you make technical decisions.' },
   { path: '/terms', title: 'Terms', description: 'The terms for using Tinted Learning.' },
   { path: '/privacy', title: 'Privacy', description: 'What Tinted Learning collects, what it does not, and how your data is handled.' },
 ]

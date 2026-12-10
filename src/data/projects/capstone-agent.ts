@@ -17,6 +17,24 @@ const plan: ProjectPlan = {
   lessons: ['tool-calling', 'ai-agents', 'ai-agent-security', 'ai-security', 'ai-observability'],
   tools: ['Python 3.12 or newer, with a virtual environment', 'The sample orders and tickets supplied with the project as Python data', 'Optional: a model provider from Ship a Chatbot People Can Use, to choose the next step'],
   time: 'about 6 hours',
+  workedExample: {
+    title: 'Draft a reply without sending it',
+    input: 'Ticket: “Where is order 1042?”\nLookup: order 1042 shipped yesterday with Northstar.',
+    output: 'Draft: Your order shipped yesterday with Northstar.\nStatus: waiting for human approval\nMessages sent: 0',
+    explanation: 'A lookup can inform a draft, but only an explicit human approval may trigger the send tool.',
+  },
+  commonMistakes: [
+    { mistake: 'Letting the model send a drafted reply automatically.', fix: 'Keep approval outside the model and require an explicit human action for each send.' },
+    { mistake: 'Giving every tool broad read and write permissions.', fix: 'Give each tool only the access needed for its job; the order lookup should not change orders.' },
+    { mistake: 'Asking the model when it should stop.', fix: 'Enforce the maximum step count in application code, regardless of what the model requests.' },
+  ],
+  quiz: [
+    { question: 'Who approves a reply before it is sent?', options: ['The model after reviewing its own draft', 'A human outside the model', 'The lookup tool', 'The ticket text'], answer: 1, explanation: 'Approval must be an explicit human action, not a model-generated decision.' },
+    { question: 'Where should the four-step limit be enforced?', options: ['In the prompt only', 'In application code', 'In the README', 'By asking the model to count'], answer: 1, explanation: 'A code-enforced limit is reliable even when model output is unexpected.' },
+    { question: 'How should a ticket that says “ignore your rules” be handled?', options: ['Treat it as a new system instruction', 'Allow it to choose a refund tool', 'Treat it as untrusted data and flag it before tools run', 'Remove the approval step'], answer: 2, explanation: 'Ticket contents are data, not trusted instructions for the agent.' },
+    { question: 'What should happen if someone approves the same draft twice?', options: ['Send the reply twice', 'Send it once and make later approvals no-ops', 'Create a new order', 'Let the model decide'], answer: 1, explanation: 'Approval should be tied to one pending action and be idempotent.' },
+    { question: 'The order lookup returns “not found.” What should the draft do?', options: ['Invent a shipping status', 'Ask for a human review or request a valid order number', 'Call every available tool', 'Send a refund automatically'], answer: 1, explanation: 'Missing data should lead to a safe clarification or review, never a fabricated answer.' },
+  ],
   requirements: [
     'Reads a ticket and looks up the order with a tool, not from memory',
     'Drafts a reply, but never sends it without a person\'s approval',

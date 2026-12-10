@@ -15,7 +15,7 @@ export interface StageAssessmentAttempt {
   answers: Record<number, string>
   currentIndex: number
 }
-interface ProgressSnapshot {
+export interface ProgressSnapshot {
   completedLessons: string[]
   lessonChecks: Record<string, LessonLearningChecks>
   lessonEvidenceNotes: Record<string, string>
@@ -25,6 +25,42 @@ interface ProgressSnapshot {
 }
 
 const emptyLessonLearningChecks = (): LessonLearningChecks => ({ practiced: false, explained: false, tested: false, evidenced: false })
+const lessonCheckBits: Record<LessonLearningCheck, number> = { practiced: 1, explained: 2, tested: 4, evidenced: 8 }
+
+export function encodeProgressForMetadata(snapshot: ProgressSnapshot) {
+  const lessonChecks: Record<string, number> = {}
+  for (const [lessonId, checks] of Object.entries(snapshot.lessonChecks)) {
+    const mask = Object.entries(lessonCheckBits).reduce((value, [check, bit]) => value | (checks[check as LessonLearningCheck] ? bit : 0), 0)
+    if (mask) lessonChecks[lessonId] = mask
+  }
+
+  return {
+    completedLessons: [...new Set(snapshot.completedLessons)],
+    lessonChecks,
+    lessonEvidenceNotes: snapshot.lessonEvidenceNotes,
+    lessonQuizAnswers: snapshot.lessonQuizAnswers,
+    stageAssessmentResults: snapshot.stageAssessmentResults,
+    stageAssessmentAttempts: snapshot.stageAssessmentAttempts,
+  }
+}
+
+export function buildProgressMetadataPatch(snapshot: ProgressSnapshot, previousProgress: unknown) {
+  const encoded = encodeProgressForMetadata(snapshot)
+  const patch: Record<string, unknown> = { ...encoded }
+  const previous = typeof previousProgress === 'object' && previousProgress !== null ? previousProgress as Record<string, unknown> : {}
+  const previousChecks = typeof previous.lessonChecks === 'object' && previous.lessonChecks !== null ? previous.lessonChecks as Record<string, unknown> : {}
+  const lessonChecks: Record<string, number | null> = { ...encoded.lessonChecks }
+
+  // Clerk deep-merges metadata; null removes legacy keys omitted from the compact form.
+  for (const lessonId of Object.keys(previousChecks)) {
+    if (!Object.prototype.hasOwnProperty.call(encoded.lessonChecks, lessonId)) lessonChecks[lessonId] = null
+  }
+  patch.lessonChecks = lessonChecks
+  for (const key of ['completedStages', 'currentStage', 'currentModule', 'currentLesson']) {
+    if (Object.prototype.hasOwnProperty.call(previous, key)) patch[key] = null
+  }
+  return patch
+}
 
 function readRemoteProgress(value: unknown): { completedLessons: string[]; lessonChecks: Record<string, LessonLearningChecks>; lessonEvidenceNotes: Record<string, string>; lessonQuizAnswers: Record<string, Record<number, string>>; stageAssessmentResults: Record<string, StageAssessmentResult>; stageAssessmentAttempts: Record<string, StageAssessmentAttempt> } {
   const lessonsValue = Array.isArray(value) ? value : typeof value === 'object' && value !== null && 'completedLessons' in value ? (value as { completedLessons?: unknown }).completedLessons : []
@@ -32,12 +68,25 @@ function readRemoteProgress(value: unknown): { completedLessons: string[]; lesso
     ? [...new Set(lessonsValue.filter((item) => VALID_LESSON_IDS.has(item)))]
     : []
   const rawChecks = typeof value === 'object' && value !== null && 'lessonChecks' in value ? (value as { lessonChecks?: unknown }).lessonChecks : {}
-  const lessonChecks = typeof rawChecks === 'object' && rawChecks !== null
-    ? Object.fromEntries(Object.entries(rawChecks).filter(([lessonId, checks]) => {
-      if (!VALID_LESSON_IDS.has(lessonId) || typeof checks !== 'object' || checks === null) return false
-      return Object.keys(emptyLessonLearningChecks()).every((key) => typeof (checks as Record<string, unknown>)[key] === 'boolean')
-    }).map(([lessonId, checks]) => [lessonId, { ...emptyLessonLearningChecks(), ...(checks as Partial<LessonLearningChecks>) }]))
-    : {}
+  const lessonChecks: Record<string, LessonLearningChecks> = {}
+  if (typeof rawChecks === 'object' && rawChecks !== null) {
+    for (const [lessonId, value] of Object.entries(rawChecks)) {
+      if (!VALID_LESSON_IDS.has(lessonId)) continue
+      if (typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 15) {
+        lessonChecks[lessonId] = {
+          practiced: Boolean(value & lessonCheckBits.practiced),
+          explained: Boolean(value & lessonCheckBits.explained),
+          tested: Boolean(value & lessonCheckBits.tested),
+          evidenced: Boolean(value & lessonCheckBits.evidenced),
+        }
+        continue
+      }
+      if (typeof value !== 'object' || value === null) continue
+      const checks = value as Record<string, unknown>
+      if (!Object.keys(emptyLessonLearningChecks()).every((key) => typeof checks[key] === 'boolean')) continue
+      lessonChecks[lessonId] = { ...emptyLessonLearningChecks(), ...(checks as Partial<LessonLearningChecks>) }
+    }
+  }
   const rawEvidenceNotes = typeof value === 'object' && value !== null && 'lessonEvidenceNotes' in value ? (value as { lessonEvidenceNotes?: unknown }).lessonEvidenceNotes : {}
   const lessonEvidenceNotes = typeof rawEvidenceNotes === 'object' && rawEvidenceNotes !== null
     ? Object.fromEntries(Object.entries(rawEvidenceNotes).filter(([lessonId, note]) => VALID_LESSON_IDS.has(lessonId) && typeof note === 'string')) as Record<string, string>
@@ -101,6 +150,7 @@ export function useProgress(totalLessons: number) {
   useEffect(() => {
     if (!isUserLoaded) return
     const storedProgress = user?.unsafeMetadata?.tintedProgress
+    const hasLegacyPortfolio = user?.unsafeMetadata?.tintedPortfolio !== undefined && user.unsafeMetadata.tintedPortfolio !== null
     const stored = readRemoteProgress(storedProgress)
     progressRef.current = stored
     setCompletedLessons(stored.completedLessons)
@@ -110,10 +160,14 @@ export function useProgress(totalLessons: number) {
     setStageAssessmentResults(stored.stageAssessmentResults)
     setStageAssessmentAttempts(stored.stageAssessmentAttempts)
     setIsLoaded(true)
-    if (user && Array.isArray(storedProgress)) {
-      void user.updateMetadata({ unsafeMetadata: { tintedProgress: { completedLessons: stored.completedLessons, lessonChecks: stored.lessonChecks, lessonEvidenceNotes: stored.lessonEvidenceNotes, lessonQuizAnswers: stored.lessonQuizAnswers, stageAssessmentResults: stored.stageAssessmentResults, stageAssessmentAttempts: stored.stageAssessmentAttempts, ...getProgressDetails(stored.completedLessons) } } })
+    if (user && (Array.isArray(storedProgress) || hasLegacyPortfolio)) {
+      const unsafeMetadata: Record<string, unknown> = { tintedProgress: buildProgressMetadataPatch(stored, storedProgress) }
+      if (hasLegacyPortfolio) unsafeMetadata.tintedPortfolio = null
+      void user.updateMetadata({ unsafeMetadata }).catch(() => {
+        if (hasLegacyPortfolio) setSaveError('Legacy portfolio data could not be removed from Clerk. Contact support if you need it deleted.')
+      })
     }
-  }, [isUserLoaded, user?.id, user?.unsafeMetadata?.tintedProgress])
+  }, [isUserLoaded, user?.id, user?.unsafeMetadata?.tintedPortfolio, user?.unsafeMetadata?.tintedProgress])
 
   const saveProgress = useCallback((snapshot: ProgressSnapshot) => {
     if (!user) return
@@ -123,7 +177,9 @@ export function useProgress(totalLessons: number) {
     saveQueue.current = saveQueue.current.catch(() => undefined).then(async () => {
       setIsSaving(true)
       setSaveError('')
-      await user.updateMetadata({ unsafeMetadata: { tintedProgress: { ...nextSnapshot, ...getProgressDetails(nextSnapshot.completedLessons) } } })
+      const unsafeMetadata: Record<string, unknown> = { tintedProgress: buildProgressMetadataPatch(nextSnapshot, user.unsafeMetadata?.tintedProgress) }
+      if (user.unsafeMetadata?.tintedPortfolio !== undefined && user.unsafeMetadata.tintedPortfolio !== null) unsafeMetadata.tintedPortfolio = null
+      await user.updateMetadata({ unsafeMetadata })
     }).catch(() => {
       setSaveError('Your latest progress change could not be saved. Please try again.')
     }).finally(() => {
@@ -224,6 +280,7 @@ export function useProgress(totalLessons: number) {
     lessonQuizAnswers,
     stageAssessmentResults,
     stageAssessmentAttempts,
+    isSignedIn: Boolean(user),
     isLoaded,
     isSaving,
     saveError,

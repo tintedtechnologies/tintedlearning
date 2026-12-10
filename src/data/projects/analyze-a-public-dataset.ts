@@ -15,6 +15,24 @@ const plan: ProjectPlan = {
   lessons: ['python-data-analysis', 'probability-and-statistics', 'data-collection-and-cleaning', 'reporting-results', 'reading-research-papers'],
   tools: ['Python 3.12 or newer, with a virtual environment', 'pandas and matplotlib, installed from requirements.txt (optional: the standard library is enough for the first steps)', 'A public dataset in CSV form, from a source that states its license', 'A text editor for the report'],
   time: 'about 6 hours',
+  workedExample: {
+    title: 'Audit a small CSV before cleaning',
+    input: 'Rows: Oslo 4.1, Lima 19.8, Oslo 4.1, Cairo with a missing temperature, Lima 18.9.',
+    output: 'rows: 5\nduplicates: 1\nmissing temp: 1\nduplicate dropped: Oslo\nmissing temp dropped: Cairo\nkept: 3',
+    explanation: 'Count data problems before cleaning, then log each dropped row and its reason so the final row count can be reproduced.',
+  },
+  commonMistakes: [
+    { mistake: 'Choosing the question after searching for an interesting result.', fix: 'Write one question and a prediction before examining the data to reduce hindsight bias.' },
+    { mistake: 'Dropping missing or duplicate rows without recording it.', fix: 'Write the cleaning rule first and log how many rows it removes and why.' },
+    { mistake: 'Using different axis scales to make groups look farther apart.', fix: 'Use the same scale, units, and labels for every group in a comparison.' },
+  ],
+  quiz: [
+    { question: 'When should the prediction be written?', options: ['After the chart is finished', 'After finding the strongest result', 'Before inspecting the dataset', 'Only if the result is surprising'], answer: 2, explanation: 'A written prediction makes it easier to distinguish a planned test from a story fitted after seeing the data.' },
+    { question: 'What should happen when a cleaning rule drops a row?', options: ['Delete it without a record', 'Log the row and the reason', 'Change the original file', 'Hide the count in the chart'], answer: 1, explanation: 'A log makes cleaning decisions auditable and helps reproduce the analysis.' },
+    { question: 'What makes a group comparison chart fair?', options: ['The same axis scale and units', 'A different scale for each group', 'Removing inconvenient data without a note', 'Starting the axis at a different value for each bar'], answer: 0, explanation: 'Consistent axes let readers compare values without visual distortion.' },
+    { question: 'Why keep the downloaded raw file unchanged?', options: ['So the cleaning rules can be rerun and audited', 'So duplicates stay in every chart', 'So the report needs no source link', 'So missing values can be guessed later'], answer: 0, explanation: 'A preserved source lets another person reproduce the cleaned data from the same input.' },
+    { question: 'Your result does not match the original prediction. What belongs in the report?', options: ['Rewrite the prediction as if it had matched', 'Report the observed result and discuss why it differed', 'Remove the result from the chart', 'Change the question after the analysis'], answer: 1, explanation: 'An honest report states what the evidence showed, even when it differs from the expectation.' },
+  ],
   requirements: [
     'Uses a public dataset, with its source and license written in the README',
     'States one question and a prediction before looking at the data',

@@ -168,7 +168,7 @@ export const lessonProjects: Record<string, GuidedProject> = {
     ]
   },
   "professional-leadership-practicum": {
-    "goal": "Lead a bounded initiative and publish a professional leadership portfolio showing discovery, stakeholder analysis, communication, planning, negotiation, outcomes, and reflection.",
+    "goal": "Lead a bounded initiative and write a professional case study documenting discovery, stakeholder analysis, communication, planning, negotiation, outcomes, and reflection.",
     "prerequisites": [
       "Complete the customer discovery, communication, planning, feedback, negotiation, mentoring, and organizational systems lessons.",
       "Choose a real or simulated initiative that does not expose private or confidential information.",
@@ -235,23 +235,23 @@ export const lessonProjects: Record<string, GuidedProject> = {
           "Write what you would repeat, stop, or change.",
           "Present the initiative in ten minutes with time for questions."
         ],
-        "checkpoint": "Your portfolio demonstrates judgment and learning rather than only a polished final story."
+        "checkpoint": "Your case study demonstrates judgment and learning rather than only a polished final story."
       }
     ],
     "verification": [
-      "The portfolio includes evidence from multiple perspectives.",
+      "The case study includes evidence from multiple perspectives.",
       "The decision memo and plan make tradeoffs and ownership explicit.",
       "At least one assumption or plan element changed because of feedback.",
       "The reflection names impact, limitations, and a concrete next practice."
     ],
     "nextSteps": [
-      "Ask a senior practitioner to review the portfolio.",
+      "Ask a senior practitioner to review the case study.",
       "Repeat the practicum with a larger stakeholder group.",
       "Turn one recurring organizational issue into a systems-improvement proposal."
     ]
   },
   "git-github": {
-    "goal": "Create a small Python project, put it under Git, publish it to GitHub, and make a reviewable change through a branch and pull request. The result is a portfolio-ready repository with a README, ignored local files, and a clean history.",
+    "goal": "Create a small Python project, put it under Git, publish it to GitHub, and make a reviewable change through a branch and pull request. The result is a reviewable repository with a README, ignored local files, and a clean history.",
     "prerequisites": [
       "A GitHub account.",
       "Git installed and available as git --version.",

@@ -16,6 +16,24 @@ const plan: ProjectPlan = {
   lessons: ['rag', 'embeddings', 'vector-databases', 'hallucinations', 'responsible-ai', 'data-collection-and-cleaning'],
   tools: ['Python 3.12 or newer, with a virtual environment', 'Your own documents, or the Brightway handbook supplied with the project', 'A model provider from Ship a Chatbot People Can Use, for the final step'],
   time: 'about 6 hours',
+  workedExample: {
+    title: 'Answer from a matching handbook section',
+    input: 'Question: How many paid leave days are provided?\n[1] Leave: Staff get 20 days of paid leave each year.\n[2] Expenses: Submit claims within 30 days.',
+    output: 'Answer: Staff get 20 days of paid leave each year.\nCitation: [1] Leave\nEvidence shown: Staff get 20 days of paid leave each year.',
+    explanation: 'Return the answer with the exact matching section and its text. If every section scores below the threshold, refuse instead of answering from memory.',
+  },
+  commonMistakes: [
+    { mistake: 'Indexing documents before checking ownership and personal contact details.', fix: 'Accept only public or owned documents and scan them before adding them to the search set.' },
+    { mistake: 'Always returning the highest-scoring section, even when the score is weak.', fix: 'Set and test a threshold; below it, return the exact refusal message.' },
+    { mistake: 'Showing a citation number without the cited text.', fix: 'Display the section title and source passage beside each generated answer.' },
+  ],
+  quiz: [
+    { question: 'When is a document safe to index for this project?', options: ['Whenever a learner can download it', 'When it is public or owned by the learner and has no personal contact details', 'When it contains the most words', 'When a model says it is safe'], answer: 1, explanation: 'The project checks permission and sensitive contact details before indexing.' },
+    { question: 'What should the assistant do when no section meets the retrieval threshold?', options: ['Guess from general knowledge', 'Use the closest section anyway', 'Say it does not know from the documents', 'Invent a citation'], answer: 2, explanation: 'A low score means the supplied documents do not support an answer.' },
+    { question: 'What should accompany a citation?', options: ['The cited section text', 'Only a confidence number', 'A link to an unrelated document', 'The model prompt'], answer: 0, explanation: 'Showing the source passage lets the reader verify the answer.' },
+    { question: 'A reader asks about “holiday” but the handbook uses “leave.” What should help retrieve the right section?', options: ['Only exact string matching', 'Semantic similarity such as embeddings, checked against the source text', 'A random section choice', 'The assistant answering from memory'], answer: 1, explanation: 'Semantic retrieval can find related wording, but the answer still must be grounded in the retrieved passage.' },
+    { question: 'What should the assistant do if a retrieved passage is relevant but does not contain the requested detail?', options: ['Fill the gap with a likely value', 'Cite a different section that does not support it', 'Refuse with the project’s “I don’t know” response', 'Remove the threshold'], answer: 2, explanation: 'A relevant topic is not enough; the cited evidence must support the specific answer.' },
+  ],
   requirements: [
     'Answers only from the documents, and names the section it used',
     'Shows the cited section text next to every answer',

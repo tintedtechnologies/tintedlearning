@@ -62,8 +62,8 @@ export function ConceptScene({ visual }: { visual: ConceptVisual }) {
                     fontSize: value.length > 9 ? '0.75rem' : '0.875rem',
                     opacity: shown ? 1 : 0,
                     transform: shown ? (active ? 'translateY(-12px) scale(1.06)' : 'translateY(0) scale(1)') : 'translateY(24px) scale(0.6)',
-                    background: active ? '#dea667' : '#173b38',
-                    color: active ? '#173b38' : '#ffffff',
+                    background: active ? 'var(--primary)' : 'var(--surface-raised)',
+                    color: active ? 'var(--page-bg)' : 'var(--text)',
                   }}
                 >
                   <span className="whitespace-nowrap">{value}</span>

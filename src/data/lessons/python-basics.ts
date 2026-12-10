@@ -3,7 +3,7 @@ import { code } from './helpers'
 
 const lesson: StructuredLesson = {
   goals: [
-    'Run a Python program and read what it prints',
+    'Structure a Python file, run it locally, and read what it prints',
     'Store text, numbers and True or False values in variables',
     'Combine values with operators to calculate something new',
   ],
@@ -11,20 +11,31 @@ const lesson: StructuredLesson = {
   whyItMatters: "Say you sell handmade candles and every Sunday you add up the week's orders on a calculator, typing the same prices again and again. A ten-line Python program can do the same sum in a blink, never mistypes a price, and gives the right answer every week. Running code, naming values and calculating with them is all that program needs.",
   goalSections: [
     {
-      heading: 'Running a program',
+      heading: 'Structure and run a Python file locally',
       paragraphs: [
-        "Python code lives in a plain text file whose name ends in `.py`, such as `hello.py`. To run it, open a terminal in the same folder and type `python3 hello.py` (on Windows, `python hello.py`). You can also paste code into the playground on this site, which runs Python in your browser.",
-        "Python reads the file one line at a time, top to bottom. The `print()` instruction shows whatever is inside its brackets. Text has to go inside quote marks, so Python knows it is text and not an instruction. Lines that start with `#` are comments: notes for humans that Python skips.",
+        "Python code lives in a plain text file whose name ends in `.py`, such as `main.py`. A readable file has a predictable order: imports first, constants and settings next, function definitions after that, a `main()` function to run the steps, and an `if __name__ == \"__main__\":` guard at the bottom. Python reads the file top to bottom, so each function must be defined before `main()` calls it.",
+        "Save the file in a project folder, open that folder in VS Code, select the Python interpreter you installed, then open the integrated terminal in the same folder. Run `python3 main.py` on macOS or Linux, or `py main.py` on Windows. The VS Code Run Python File button runs the selected interpreter on the current file. For projects with packages, create a virtual environment and install the dependencies first; this example uses only Python's standard library.",
+        "The `print()` instruction shows whatever is inside its brackets. Text goes inside quote marks so Python knows it is text, not an instruction. Lines that start with `#` are comments: notes for humans that Python skips.",
         "If you make a typo, Python stops and prints an error message that names the line it was reading. That is normal and happens to everyone. Check that line for a missing quote mark or bracket, fix it and run the program again.",
       ],
       example: {
         language: 'python',
+        filename: 'main.py',
         code: code`
-          # This line is a comment, so Python ignores it
-          print("Hello!")
-          print("Python runs these lines in order.")
+          import math
+
+          RADIUS = 2
+
+          def circle_area(radius):
+              return math.pi * radius ** 2
+
+          def main():
+              print(round(circle_area(RADIUS), 2))
+
+          if __name__ == "__main__":
+              main()
         `,
-        output: 'Hello!\nPython runs these lines in order.',
+        output: '12.57',
       },
     },
     {

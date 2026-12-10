@@ -24,7 +24,7 @@ const lesson: StructuredLesson = {
     'Prove the deployment meets its requirements, then remove everything cleanly',
   ],
   bigIdea: "Infrastructure as code, or IaC, describes every cloud resource in files kept with the app, so the whole system can be created, reviewed, changed and deleted by running them, as the Foundations lesson introduced. The capstone rebuilds the Study Tracker you assembled by hand in the earlier lessons from one AWS CloudFormation template, a YAML file that lists every resource. If you can delete everything and recreate it in minutes, you truly own the system.",
-  whyItMatters: "Ask a team that built its AWS setup by hand to recreate it in a second account for production, and the answer is usually weeks of console screenshots, guessed settings and surprises nobody wrote down. A system described in a template can be rebuilt by anyone, reviewed in a pull request before it changes, and checked for drift against what is actually running. That, with the diagram and decision record, turns a working project into a portfolio piece an employer can trust.",
+  whyItMatters: "Ask a team that built its AWS setup by hand to recreate it in a second account for production, and the answer is usually weeks of console screenshots, guessed settings and surprises nobody wrote down. A system described in a template can be rebuilt by anyone, reviewed in a pull request before it changes, and checked for drift against what is actually running. That, with the diagram and decision record, turns a working project into a work sample an employer can trust.",
   goalSections: [
     {
       heading: 'The architecture on one page',

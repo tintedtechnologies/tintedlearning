@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { ArrowRight, BookOpen, BrainCircuit, Code2, Compass, FlaskConical, FolderKanban, Gamepad2, Play, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { SeoMetadata } from '../components/common/SeoMetadata'
@@ -12,8 +12,6 @@ const routes = [
   { icon: UsersRound, title: 'I want to lead technical work', description: 'Build customer, communication, planning, decision-making, and influence skills for ambiguous technical work.', to: '/learn/sections/technical-leadership' },
 ]
 
-const buildWords = ['a website', 'an AI app', 'a cloud service', 'a Python tool']
-
 const journey = [
   { title: 'Learn the idea', text: 'Plain-language lessons, one idea at a time.' },
   { title: 'Practice it', text: 'Run code and try prompts right in your browser.' },
@@ -26,38 +24,25 @@ const journey = [
 const fullScreen = 'home-screen flex min-h-[calc(100svh-5rem)] items-center py-14 sm:py-20'
 const card = 'rounded-3xl border border-line bg-white shadow-sm'
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 export function HomePage() {
-  const [wordIndex, setWordIndex] = useState(0)
-
   useEffect(() => {
     const root = document.documentElement
     root.classList.add('home-snap')
     return () => root.classList.remove('home-snap')
   }, [])
 
-  useEffect(() => {
-    if (reducedMotion()) return
-    const timer = window.setInterval(() => setWordIndex((index) => (index + 1) % buildWords.length), 2400)
-    return () => window.clearInterval(timer)
-  }, [])
-
   return <>
-    <SeoMetadata title="Learn tech without the overwhelm" description="Free, friendly tech education, from first code to AI, with plain-language lessons, interactive practice, and portfolio projects." />
+    <SeoMetadata title="Learn tech without the overwhelm" description="Free, friendly tech education, from first code to AI, with plain-language lessons, interactive practice, and guided projects." />
 
-    <section className={`${fullScreen} home-hero relative overflow-hidden border-b border-line`}>
+    <section className="home-hero relative overflow-hidden border-b border-line pb-16 pt-24 sm:pb-20 sm:pt-28">
       <div className="shell relative w-full text-center">
-        <p className="home-rise mx-auto inline-flex items-center gap-2 rounded-full border border-teal/15 bg-white/80 px-4 py-1.5 text-xs font-bold text-teal shadow-sm">
+        <p className="home-rise mx-auto inline-flex items-center gap-2 rounded-full border border-teal/15 bg-mist/90 px-4 py-1.5 text-xs font-bold text-teal shadow-sm">
           <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
-          Free, and no login needed to start
+          No experience or login needed
         </p>
 
-        <h1 className="home-rise mt-6 font-display text-5xl font-bold leading-[0.98] tracking-tight text-teal sm:text-7xl lg:text-8xl" style={{ animationDelay: '80ms' }}>
-          Learn to build
-          <span className="mt-3 block h-[1.25em] overflow-hidden text-4xl text-[#8a5a22] sm:text-6xl lg:text-7xl">
-            <span key={wordIndex} className="home-rise inline-block">{buildWords[wordIndex]}</span>
-          </span>
+        <h1 className="home-rise mx-auto mt-6 max-w-5xl font-serif text-5xl font-normal leading-[0.98] tracking-tight text-teal sm:text-7xl lg:text-8xl" style={{ animationDelay: '80ms' }}>
+          Your next step in tech starts with AI
         </h1>
 
         <p className="home-rise mx-auto mt-6 max-w-2xl text-lg leading-8 text-muted sm:text-xl" style={{ animationDelay: '160ms' }}>
@@ -72,17 +57,17 @@ export function HomePage() {
         <ol className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-3 text-left sm:grid-cols-4" aria-label="The learning journey">
           {journey.map((step, index) => (
             <li key={step.title} className={`home-rise ${card} p-4 sm:p-5`} style={{ animationDelay: `${320 + index * 120}ms` }}>
-              <span className="font-display text-sm font-bold text-[#8a5a22]">0{index + 1}</span>
+              <span className="font-display text-sm font-bold text-gold">0{index + 1}</span>
               <h2 className="mt-2 text-base font-bold text-teal">{step.title}</h2>
               <p className="mt-1 text-sm leading-6 text-muted">{step.text}</p>
             </li>
           ))}
         </ol>
 
-        <div className="mx-auto mt-10 flex flex-wrap justify-center gap-2 text-xs font-bold text-teal">
-          <span className="rounded-full bg-white px-3 py-2 shadow-sm">Free forever</span>
-          <span className="rounded-full bg-white px-3 py-2 shadow-sm">Interactive practice</span>
-          <span className="rounded-full bg-white px-3 py-2 shadow-sm">Portfolio projects</span>
+        <div className="mx-auto mt-10 flex flex-wrap justify-center gap-2 text-[15px] font-bold text-muted">
+          <span className="rounded-full border border-line px-3 py-2">Free to start</span>
+          <span className="rounded-full border border-line px-3 py-2">Interactive practice</span>
+          <span className="rounded-full border border-line px-3 py-2">Guided projects</span>
         </div>
       </div>
     </section>
@@ -130,7 +115,7 @@ export function HomePage() {
           <div className={`${card} p-6 text-left`}>
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-mist text-teal"><FolderKanban size={20} /></span>
             <h3 className="mt-6 font-display text-xl font-bold text-teal">Build</h3>
-            <p className="mt-2 text-sm leading-6 text-ink">Projects and portfolio evidence you can share.</p>
+            <p className="mt-2 text-sm leading-6 text-ink">Projects that help you practice applying new skills.</p>
           </div>
         </div>
       </div>

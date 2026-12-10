@@ -38,9 +38,9 @@ jobs:
             exit 1
           fi
           case "$VITE_CLERK_PUBLISHABLE_KEY" in
-            pk_live_*|pk_test_*) ;;
+            pk_live_*) ;;
             *)
-              echo "VITE_CLERK_PUBLISHABLE_KEY must contain only the raw Clerk publishable key starting with pk_live_ or pk_test_."
+              echo "VITE_CLERK_PUBLISHABLE_KEY must contain only the raw production Clerk publishable key starting with pk_live_."
               exit 1
               ;;
           esac
@@ -58,6 +58,8 @@ jobs:
           fi
       - name: Validate curriculum
         run: npm run validate:curriculum
+      - name: Validate structured lessons
+        run: npm run check:lessons
       - name: Build
         env:
           VITE_CLERK_PUBLISHABLE_KEY: ${{ secrets.VITE_CLERK_PUBLISHABLE_KEY }}

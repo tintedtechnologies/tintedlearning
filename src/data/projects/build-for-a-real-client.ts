@@ -16,6 +16,24 @@ const plan: ProjectPlan = {
   lessons: ['customer-discovery-and-conversations', 'stakeholder-mapping-and-requirements', 'scope-of-work-and-proposals', 'solution-demos-and-storytelling', 'technical-communication', 'professional-leadership-practicum'],
   tools: ['Whatever the solution needs: a spreadsheet, a web page, a script or a document', 'A simple way to record conversations with notes, with the client\'s consent', 'A written agreement, even a one-page email both sides confirm', 'A place to publish the case study, once the client approves it'],
   time: 'about 30 hours over four to six weeks',
+  workedExample: {
+    title: 'Turn a discovery request into a checkable scope',
+    input: 'Client request: “We spend Fridays copying registration emails into our tracker. Can you automate it?”',
+    output: 'In scope: import the agreed CSV format and flag invalid rows.\nOut of scope: reading email accounts or changing registrations automatically.\nAcceptance: for the signed sample CSV, imported valid-row count matches the source and invalid rows are reported.',
+    explanation: 'The scope turns a broad request into bounded work and a result the client can verify before the build begins.',
+  },
+  commonMistakes: [
+    { mistake: 'Starting the build before the client agrees to scope and acceptance criteria.', fix: 'Get written approval for what is in scope, out of scope, and how delivery will be checked.' },
+    { mistake: 'Publishing names, quotes, or screenshots without explicit approval.', fix: 'Get written consent for the exact case-study content and remove personal data that was not approved.' },
+    { mistake: 'Treating one person’s preference as established evidence.', fix: 'Compare at least three stakeholder perspectives and label observations, opinions, and open questions separately.' },
+  ],
+  quiz: [
+    { question: 'What should be agreed before implementation starts?', options: ['Only the programming language', 'A written scope with checkable acceptance criteria', 'A public announcement', 'The final case study'], answer: 1, explanation: 'A signed scope makes the commitment and completion criteria clear to both sides.' },
+    { question: 'When may the case study be published?', options: ['As soon as the first milestone is done', 'After removing the client name automatically', 'After the client approves the exact content in writing', 'Whenever the developer thinks it is useful'], answer: 2, explanation: 'Written approval protects the client and keeps publication within the agreed terms.' },
+    { question: 'How should discovery notes treat a client statement?', options: ['Record every statement as verified fact', 'Separate direct evidence from opinion and interpretation', 'Keep only comments that support the solution', 'Skip notes if there are three interviews'], answer: 1, explanation: 'Separating evidence from interpretation makes the problem framing reviewable.' },
+    { question: 'Which is the strongest acceptance criterion?', options: ['“Make the tracker easier to use”', '“Given the approved sample CSV, imported valid-row count equals the source count”', '“The client likes the result”', '“Use a modern framework”'], answer: 1, explanation: 'A measurable condition lets both the client and developer check whether the scope was met.' },
+    { question: 'The client requests a new report after signing the scope. What should you do?', options: ['Add it secretly to the current delivery', 'Discuss the change, impact, and revised agreement before doing the work', 'Publish the request online', 'Ignore the signed scope and stop communicating'], answer: 1, explanation: 'A change request keeps scope, timing, and acceptance expectations explicit.' },
+  ],
   requirements: [
     'The client agrees in writing to the project, its purpose and the case study before work starts',
     'Discovery is based on at least three conversations, with notes that separate opinions from evidence',

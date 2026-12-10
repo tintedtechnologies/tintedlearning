@@ -1,10 +1,11 @@
-import { curriculumModules, curriculumStages, lessons, portfolioProjects, portfolioTracks } from '../src/data/curriculum'
+import { curriculumModules, curriculumStages, lessons } from '../src/data/curriculum'
 import { certifications } from '../src/data/certifications'
 import { curriculumLessonTotal, getSectionLessonIds, getSectionModules, learningSections, liveSectionIds } from '../src/data/learningSections'
 import { lessonProjects } from '../src/data/lessonProjects'
 import { getLearningPlanModules, projectsByGoal } from '../src/data/learningPlans'
 import { structuredLessons } from '../src/data/lessons'
 import { projectPlans } from '../src/data/projects'
+import { projectReadingMinutes, readingMinutes } from '../src/data/lessons/stats'
 import { checkStructuredLesson } from './lesson-rules'
 
 const failures: string[] = []
@@ -20,7 +21,10 @@ for (const lesson of lessons) {
   if (!structuredLessons[lesson.id] && !projectPlans[lesson.id]) failures.push(`Missing lesson content: ${lesson.id}`)
   const structured = structuredLessons[lesson.id]
   if (liveLessonIds.has(lesson.id) && !structured && !projectPlans[lesson.id]) failures.push(`Live lesson is missing structured content: ${lesson.id}`)
-  if (structured) failures.push(...checkStructuredLesson(lesson.id, structured, lesson.description))
+  if (structured) {
+    failures.push(...checkStructuredLesson(lesson.id, structured, lesson.description))
+    if (readingMinutes(structured, lessonProjects[lesson.id]) < 1) failures.push(`Invalid reading-time estimate: ${lesson.id}`)
+  }
   // Resources are optional: a lesson without them hides its Go deeper links instead of showing generic ones.
   const resources = structured?.resources ?? []
   const invalidResources = resources.filter((resource) => !resource || !resource.url)
@@ -36,6 +40,14 @@ for (const [lessonId, project] of Object.entries(lessonProjects)) {
   if (!project.steps.length) failures.push(`Project has no build steps: ${lessonId}`)
   if (project.steps.some((step) => !step.instructions.length || !step.checkpoint.trim())) failures.push(`Project step is missing instructions or checkpoint: ${lessonId}`)
   if (!project.verification?.length) failures.push(`Project has no verification checklist: ${lessonId}`)
+}
+
+for (const [lessonId, plan] of Object.entries(projectPlans)) {
+  if (plan.quiz.length !== 5) failures.push(`Project lesson must have five quiz questions: ${lessonId}`)
+  if (plan.commonMistakes.length < 3 || plan.commonMistakes.length > 4) failures.push(`Project lesson must have three or four common mistakes: ${lessonId}`)
+  if (!plan.workedExample.title.trim() || !plan.workedExample.input.trim() || !plan.workedExample.output.trim()) failures.push(`Project lesson needs a worked example and output: ${lessonId}`)
+  if (projectReadingMinutes(plan) < 1) failures.push(`Invalid project reading-time estimate: ${lessonId}`)
+  if (plan.quiz.some((question) => !question.question.trim() || question.options.length < 3 || question.answer < 0 || question.answer >= question.options.length || !question.explanation.trim())) failures.push(`Project quiz question is incomplete: ${lessonId}`)
 }
 
 const moduleIds = curriculumModules.map((module) => module.id)
@@ -121,7 +133,7 @@ const cloudFoundationsSection = learningSections.find((section) => section.id ==
 if (aiFoundationsSection?.modules.map((reference) => reference.moduleId).join(',') !== 'ai-fundamentals') failures.push('AI Foundations must reference only the AI fundamentals module')
 if (cloudFoundationsSection?.modules.map((reference) => reference.moduleId).join(',') !== 'cloud-fundamentals') failures.push('Cloud Foundations must reference only the cloud fundamentals module')
 const pythonSection = learningSections.find((section) => section.id === 'python')
-if (pythonSection?.modules[0]?.moduleId !== 'computing-math' || pythonSection.modules[0].lessonIds.join(',') !== 'programming-and-data-workflows') failures.push('Python must begin with the Programming Fundamentals lesson')
+if (pythonSection?.modules.map((reference) => reference.moduleId).join(',') !== 'programming-fundamentals,python' || pythonSection.modules[0]?.lessonIds.join(',') !== 'install-python-in-vs-code,python-basics,python-control-flow,python-functions,programming-and-data-workflows' || pythonSection.modules[1]?.lessonIds[0] !== 'python-data-structures') failures.push('Python must begin with setup, core programming lessons, and data workflows before Python essentials')
 const foundationsLessonsOutside = [...getSectionModules('ai-foundations'), ...getSectionModules('cloud-foundations')].flatMap((module) => module.lessons).filter((lesson) => lesson.category !== 'AI Foundations' && lesson.category !== 'Cloud Engineering')
 if (foundationsLessonsOutside.length) failures.push('Foundations sections contain material outside AI and cloud fundamentals')
 for (const sectionId of ['math', 'python', 'research']) {
@@ -171,13 +183,6 @@ for (const certification of certifications) {
 const securitySectionLessonIds = new Set(securitySection ? getSectionLessonIds(securitySection) : [])
 for (const lessonId of securitySection?.crossReferenceLessonIds ?? []) {
   if (!lessonIds.includes(lessonId) || securitySectionLessonIds.has(lessonId)) failures.push(`Security provider cross-reference must be a valid related lesson not duplicated in Security: ${lessonId}`)
-}
-
-for (const track of portfolioTracks) {
-  if (!track.deliverables.length || !track.evidence.length || !track.resources.length) failures.push(`Portfolio track is incomplete: ${track.id}`)
-}
-for (const [key, project] of Object.entries(portfolioProjects)) {
-  if (!project.steps.length || !project.verification?.length) failures.push(`Portfolio project is incomplete: ${key}`)
 }
 
 if (failures.length) {

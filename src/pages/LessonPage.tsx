@@ -1,4 +1,5 @@
-import { Check, Clock3 } from 'lucide-react'
+import { Check, Clock3, LogIn } from 'lucide-react'
+import { SignInButton, useAuth } from '@clerk/react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { ProjectPage } from '../components/learning/ProjectPage'
@@ -13,6 +14,7 @@ import { buildMinutes as structuredBuildMinutes, readingMinutes as structuredRea
 
 export function LessonPage() {
   const { lessonId } = useParams()
+  const { isLoaded: isAuthLoaded, isSignedIn } = useAuth()
   const progress = useProgress(lessons.length)
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [evidenceNote, setEvidenceNote] = useState('')
@@ -39,7 +41,7 @@ export function LessonPage() {
   if (!structured) return <Navigate to="/learn" replace />
 
   const quizzes = structured.quiz.map((quiz) => ({ answer: quiz.options[quiz.answer].text }))
-  const readingMinutes = structuredReadingMinutes(structured)
+  const readingMinutes = structuredReadingMinutes(structured, lessonProjects[lesson.id])
   const buildMinutes = structuredBuildMinutes(structured)
   const answerQuiz = (index: number, choice: string) => {
     const nextAnswers = { ...answers, [index]: choice }
@@ -67,6 +69,6 @@ export function LessonPage() {
     </header>
 
     <StructuredLessonBody lessonId={lesson.id} lesson={structured} answers={answers} onAnswer={answerQuiz} onRetry={retryQuiz} evidenceNote={evidenceNote} onEvidenceChange={setEvidenceNote} onEvidenceSave={saveEvidenceNote} project={lessonProjects[lesson.id]} />
-    <div className="mt-10 border-t border-line pt-8"><div className="grid gap-4 sm:grid-cols-3 sm:items-center"><div className="sm:justify-self-start">{previousLesson && <Link to={`/learn/${previousLesson.id}`} className="text-sm font-bold text-muted hover:text-teal">Previous lesson</Link>}</div><div className="sm:justify-self-center"><button type="button" aria-pressed={progress.isLessonComplete(lesson.id)} onClick={() => progress.setLessonComplete(lesson.id, !progress.isLessonComplete(lesson.id))} className={`button ${progress.isLessonComplete(lesson.id) ? 'bg-mist text-teal' : 'button-secondary'}`}><Check size={17} className="mr-2" />{progress.isLessonComplete(lesson.id) ? 'Lesson complete' : 'Mark lesson complete'}</button></div><div className="sm:justify-self-end">{nextLesson ? <Link to={`/learn/${nextLesson.id}`} onClick={() => progress.markLessonComplete(lesson.id)} className="button button-primary">Next lesson</Link> : <Link to="/learn" onClick={() => progress.markLessonComplete(lesson.id)} className="button button-primary">Back to curriculum</Link>}</div></div></div>
+    <div className="mt-10 border-t border-line pt-8"><div className="grid gap-4 sm:grid-cols-3 sm:items-center"><div className="sm:justify-self-start">{previousLesson && <Link to={`/learn/${previousLesson.id}`} className="text-sm font-bold text-muted hover:text-teal">Previous lesson</Link>}</div><div className="sm:justify-self-center">{!isAuthLoaded ? <button type="button" disabled className="button button-secondary opacity-60">Checking sign-in...</button> : isSignedIn ? <button type="button" aria-pressed={progress.isLessonComplete(lesson.id)} onClick={() => progress.setLessonComplete(lesson.id, !progress.isLessonComplete(lesson.id))} className={`button ${progress.isLessonComplete(lesson.id) ? 'bg-mist text-teal' : 'button-secondary'}`}><Check size={17} className="mr-2" />{progress.isLessonComplete(lesson.id) ? 'Lesson complete' : 'Mark lesson complete'}</button> : <SignInButton mode="modal"><button type="button" className="button button-secondary"><LogIn size={17} className="mr-2" />Sign in to save your progress</button></SignInButton>}</div><div className="sm:justify-self-end">{nextLesson ? <Link to={`/learn/${nextLesson.id}`} onClick={() => { if (isAuthLoaded && isSignedIn) progress.markLessonComplete(lesson.id) }} className="button button-primary">Next lesson</Link> : <Link to="/learn" onClick={() => { if (isAuthLoaded && isSignedIn) progress.markLessonComplete(lesson.id) }} className="button button-primary">Back to curriculum</Link>}</div></div></div>
   </article></>
 }

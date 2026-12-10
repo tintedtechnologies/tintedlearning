@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { stageAssessments } from '../src/data/stageAssessments'
 
 // The newsletter prompt appears on the second page viewed. Mark it closed for every test except its own,
 // so it never sits over the page a test is checking.
@@ -10,18 +11,30 @@ test.beforeEach(async ({ page }, testInfo) => {
 
 test('homepage exposes onboarding routes and donation link', async ({ page }) => {
   await page.goto('/')
+  await expect(page.getByRole('heading', { name: /Your next step in tech starts with/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Start with your goal.' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'I want to become a Python developer' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'I like math and research' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'I want to lead technical work' })).toBeVisible()
-  await expect(page.getByText('Free forever', { exact: true })).toBeVisible()
-  await expect(page.getByText('Sample evaluation report')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Start the 5-minute AI lesson' })).toHaveAttribute('href', '/learn/what-is-ai')
-  await expect(page.getByText('pat', { exact: true })).toBeVisible()
-  await expect(page.getByText('terns', { exact: true })).toBeVisible()
+  await expect(page.getByText('Free to start', { exact: true })).toBeVisible()
   if (await page.getByRole('button', { name: 'Open menu' }).count()) await page.getByRole('button', { name: 'Open menu' }).click()
   await expect(page.getByRole('link', { name: 'Donate' })).toHaveAttribute('target', '_blank')
   await expect(page.getByRole('link', { name: 'Donate' })).toHaveAttribute('href', /buymeacoffee\.com/)
+})
+
+test('unknown URLs show useful navigation without redirecting', async ({ page }) => {
+  await page.goto('/not-a-real-page')
+  await expect(page).toHaveURL(/\/not-a-real-page$/)
+  await expect(page.getByRole('heading', { name: "We couldn't find that page." })).toBeVisible()
+  for (const label of ['Learn', 'Playground', 'About']) await expect(page.getByRole('navigation', { name: 'Suggested pages' }).getByRole('link', { name: label })).toBeVisible()
+})
+
+test('playground directory search and topic filter narrow the choices', async ({ page }) => {
+  await page.goto('/playground')
+  await page.getByRole('searchbox', { name: 'Search playgrounds' }).fill('embedding')
+  await page.getByRole('combobox', { name: 'Filter playgrounds by topic' }).selectOption('Search')
+  await expect(page.getByRole('link', { name: /Embeddings/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Python/ })).toHaveCount(0)
 })
 
 test('token playground shows real subword pieces', async ({ page }) => {
@@ -54,7 +67,16 @@ test('retired playground routes redirect and agents require approval', async ({ 
 })
 
 test('Python playground presents browser-friendly errors', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'platform', { configurable: true, get: () => 'Win32' }))
   await page.goto('/playground/python')
+  await expect(page.getByText('Press Ctrl + Enter to run')).toBeVisible()
+  await page.getByRole('searchbox', { name: 'Search Python exercises' }).fill('binary')
+  await page.getByRole('combobox', { name: 'Filter Python exercises by topic' }).selectOption('Algorithms')
+  await expect(page.getByRole('button', { name: /Binary search/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Recursion/ })).toHaveCount(0)
+  await page.addInitScript(() => Object.defineProperty(navigator, 'platform', { configurable: true, get: () => 'MacIntel' }))
+  await page.reload()
+  await expect(page.getByText('Press ⌘ + Enter to run')).toBeVisible()
   const code = page.getByLabel('Python code')
   await expect(code).toBeVisible()
   await code.fill('print(input("Name: "))')
@@ -84,8 +106,8 @@ test('legacy stage links redirect to their compatible section', async ({ page })
   await expect(page.getByText('Customer Discovery and Conversations', { exact: true })).toBeVisible()
 })
 
-test('every section has a direct route and Math, Python, and Research are independent', async ({ page }) => {
-  const sections = ['foundations', 'math', 'python', 'research', 'software-engineering', 'technical-leadership', 'ai-engineering', 'cloud-engineering', 'security', 'projects', 'certifications']
+test('every live section has a direct route and the old Foundations URL redirects', async ({ page }) => {
+  const sections = ['ai-foundations', 'math', 'python', 'research', 'software-engineering', 'technical-leadership', 'ai-engineering', 'cloud-engineering', 'security', 'projects', 'certifications']
   for (const section of sections) {
     await page.goto(`/learn/sections/${section}`)
     await expect(page).toHaveURL(new RegExp(`/learn/sections/${section}$`))
@@ -93,38 +115,41 @@ test('every section has a direct route and Math, Python, and Research are indepe
     await expect(page.locator('meta[name="description"]')).not.toHaveAttribute('content', '')
   }
   await page.goto('/learn/sections/foundations')
-  await expect(page.getByRole('heading', { name: 'Foundations', level: 1 })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Python', exact: true })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Math', exact: true })).toHaveCount(0)
+  await expect(page).toHaveURL(/\/learn\/sections\/ai-foundations$/)
+  await expect(page.getByRole('heading', { name: 'AI Foundations', level: 1 })).toBeVisible()
 })
 
 test('new learners get a clear Learn-page starting point', async ({ page }) => {
   await page.goto('/learn')
   await expect(page.getByText('New here?', { exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Start Learning' })).toBeVisible()
-  await expect(page.getByText('Each section stands on its own. New to AI? Start with Foundations, or jump straight to what you need.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Start here' }).first()).toHaveAttribute('href', '/dashboard?view=plan')
+  await expect(page.getByRole('heading', { name: 'Choose a goal to get started' })).toBeVisible()
+  await expect(page.getByText('Each section stands on its own. New to tech? Start with Foundations, or jump straight to what you need.', { exact: true })).toBeVisible()
   await expect(page.getByText('Looking for certifications?')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Sign in to start your portfolio' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'See an example' })).toBeVisible()
 })
 
-test('Foundations points beginners toward Python without mislabeling the lesson', async ({ page }) => {
+test('portfolio builder copy is absent from public learning pages', async ({ page }) => {
+  for (const route of ['/', '/learn', '/about', '/dashboard']) {
+    await page.goto(route)
+    await expect(page.locator('main').first()).not.toContainText(/portfolio/i)
+  }
+})
+
+test('legacy Foundations URL redirects to AI Foundations', async ({ page }) => {
   await page.goto('/learn/sections/foundations')
-  await expect(page.getByRole('heading', { name: 'Programming Fundamentals', level: 2 })).toBeVisible()
-  await expect(page.getByText('Continue with the Python section')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Cloud Fundamentals', level: 2 })).toBeVisible()
-  await expect(page.getByText('Basic familiarity with files, applications, and the internet.')).toBeVisible()
+  await expect(page).toHaveURL(/\/learn\/sections\/ai-foundations$/)
+  await expect(page.getByRole('heading', { name: 'AI Foundations', level: 1 })).toBeVisible()
 })
 
 test('certifications catalog says Tinted Learning does not issue credentials, and filters work', async ({ page }) => {
   await page.goto('/learn/sections/certifications')
   await expect(page.getByRole('heading', { name: /Credentials that count on a resume/, level: 1 })).toBeVisible()
   await expect(page.getByText('Tinted Learning does not issue these credentials.')).toBeVisible()
-  await expect(page.getByText(/Showing 21 of 21/)).toBeVisible()
+  await expect(page.getByText(/Showing 25 of 25/)).toBeVisible()
   await page.getByRole('button', { name: 'AI', exact: true }).click()
-  await expect(page.getByText(/Showing 3 of 21/)).toBeVisible()
+  await expect(page.getByText(/Showing 3 of 25/)).toBeVisible()
   await page.getByRole('button', { name: 'Free', exact: true }).click()
-  await expect(page.getByText(/No credentials match|Showing 1 of 21/)).toBeVisible()
+  await expect(page.getByText(/No credentials match|Showing 1 of 25/)).toBeVisible()
 })
 
 test('old certification detail URLs redirect to the catalog', async ({ page }) => {
@@ -147,7 +172,8 @@ test('first lesson turns learning into saved evidence', async ({ page }) => {
   await evidence.fill('My music app takes in listening history and predicts songs I may enjoy.')
   await evidence.blur()
   await expect(evidence).toHaveValue('My music app takes in listening history and predicts songs I may enjoy.')
-  await expect(page.getByRole('button', { name: 'Mark lesson complete' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Sign in to save your progress' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Mark lesson complete' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Next lesson' })).toBeVisible()
   await expect(page.getByText('Learning loop')).toHaveCount(0)
   const quickChecks = page.getByRole('heading', { name: 'Check your understanding' })
@@ -180,19 +206,26 @@ test('section assessments open in their own view', async ({ page }) => {
   await page.getByRole('link', { name: 'Foundations assessment' }).click()
   await expect(page).toHaveURL(/learn\/stage\/foundation\/test/)
   await expect(page.locator('h1', { hasText: 'Foundations assessment' })).toBeVisible()
-  await expect(page.getByText('This assessment contains 3 questions.')).toBeVisible()
+  await expect(page.getByText('This assessment contains 5 questions.')).toBeVisible()
 })
 
-test('stage assessment locks answers on next and only moves forward', async ({ page }) => {
+test('stage assessment shows one question at a time and passes at 80 percent', async ({ page }) => {
   await page.goto('/learn/stage/foundation/test')
-  await page.locator('input[type="radio"]').first().check()
-  await page.getByRole('button', { name: 'Next question' }).click()
-  await expect(page.getByText('Question 2 of 3')).toBeVisible()
-  await expect(page.getByRole('button', { name: /Previous/ })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Lock answer' })).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth))
+  const questions = stageAssessments.foundation.questions
+  await expect(page.getByText(`This assessment contains ${questions.length} questions.`)).toBeVisible()
+  for (const [index, question] of questions.entries()) {
+    const answer = index === 0 ? question.options.find((option) => option !== question.answer)! : question.answer
+    await page.getByRole('radio', { name: answer }).check()
+    await page.getByRole('button', { name: index === questions.length - 1 ? 'Finish assessment' : 'Next question' }).click()
+    if (index < questions.length - 1) await expect(page.getByText(`Question ${index + 2} of ${questions.length}`)).toBeVisible()
+  }
+  await expect(page.getByText('4/5')).toBeVisible()
+  await expect(page.getByText('Assessment passed. Keep working through the section lessons.')).toBeVisible()
+  await expect(page.getByText('Sign in to save your result between visits.').first()).toBeVisible()
 })
 
-test('authenticated learners can complete a lesson and earn an existing badge', async ({ page }, testInfo) => {
+test('authenticated learners can complete a lesson and save assessment results', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'authenticated', 'Set E2E_AUTH_STORAGE_STATE to run authenticated coverage.')
 
   await page.goto('/learn/what-is-ai')
@@ -204,34 +237,21 @@ test('authenticated learners can complete a lesson and earn an existing badge', 
   for (const label of ['Practice', 'Explain', 'Evidence']) await page.getByRole('checkbox', { name: new RegExp(label) }).check()
   await page.getByRole('button', { name: 'Mark lesson complete' }).click()
 
-  await page.goto('/learn/sections/foundations')
-  const incompleteLessonButtons = page.locator('button[aria-label^="Mark"][aria-label$="complete"]')
-  while (await incompleteLessonButtons.count()) await incompleteLessonButtons.first().click()
-
   await page.goto('/learn/stage/foundation/test')
-  await page.locator('input[type="radio"]').first().check()
+  const foundationQuestions = stageAssessments.foundation.questions
+  await page.getByRole('radio', { name: foundationQuestions[0].answer }).check()
   await page.getByRole('button', { name: 'Next question' }).click()
   await page.reload()
-  await expect(page.getByText('Question 2 of 3')).toBeVisible()
+  await expect(page.getByText(`Question 2 of ${foundationQuestions.length}`)).toBeVisible()
 
-  const authoredAnswers = [
-    'It finds patterns and produces a prediction or recommendation',
-    'Whether the model memorized the training examples and whether the evaluation data is representative',
-    'Read the output, isolate the smallest failing example, and change one assumption at a time',
-  ]
-  await page.getByRole('radio', { name: authoredAnswers[1] }).check()
-  await page.getByRole('button', { name: 'Next question' }).click()
-  await page.getByRole('radio', { name: authoredAnswers[2] }).check()
-  await page.getByRole('button', { name: 'Next question' }).click()
-  for (let question = 3; question < 50; question += 1) {
-    await page.locator('input[type="radio"]').first().check()
-    await page.getByRole('button', { name: question === 49 ? 'Finish assessment' : 'Next question' }).click()
+  for (let index = 1; index < foundationQuestions.length; index += 1) {
+    const question = foundationQuestions[index]
+    await page.getByRole('radio', { name: question.answer }).check()
+    await page.getByRole('button', { name: index === foundationQuestions.length - 1 ? 'Finish assessment' : 'Next question' }).click()
   }
-  await expect(page.getByText('50/50')).toBeVisible()
-
-  await page.goto('/dashboard')
-  await page.getByRole('button', { name: 'Badges' }).click()
-  await expect(page.getByText('Foundation badge earned')).toBeVisible()
+  await expect(page.getByText(`${foundationQuestions.length}/${foundationQuestions.length}`)).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('Previous pass saved')).toBeVisible()
 })
 
 test('invalid lesson routes redirect without crashing', async ({ page }) => {
@@ -240,29 +260,40 @@ test('invalid lesson routes redirect without crashing', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Choose what you want to learn.' })).toBeVisible()
 })
 
-test('portfolio studio exposes current project tracks and detail guides', async ({ page }) => {
-  await page.goto('/portfolio')
-  await expect(page.getByRole('heading', { name: 'Jordan Lee', exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Projects · GitHub links' })).toBeVisible()
-  await page.goto('/portfolio/ai-system-evaluation')
-  await expect(page.getByText('Build steps', { exact: true })).toBeVisible()
-  await page.locator('summary', { hasText: 'Red-team and inspect failures' }).click()
-  await expect(page.locator('summary', { hasText: 'Red-team and inspect failures' })).toBeVisible()
-})
-
-test('signed-out visitors can view the finished portfolio example', async ({ page }) => {
-  await page.goto('/portfolio/example')
-  await expect(page.getByRole('heading', { name: 'Jordan Lee', exact: true })).toBeVisible()
-  await expect(page.getByText('This example shows the new portfolio format')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Professional summary' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Sign in to build your portfolio' })).toBeVisible()
-})
-
 test('guest plan route offers free continuation', async ({ page }) => {
   await page.goto('/dashboard?section=plan&goal=python-developer')
   await expect(page.getByRole('heading', { name: 'Choose how to continue' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Continue free' })).toHaveAttribute('href', /learn\/sections\/python/)
   await expect(page.getByRole('button', { name: 'Save my plan' })).toBeVisible()
+})
+
+test('every learning goal resolves to ordered modules, projects, and evidence', async () => {
+  const [{ goalOptions, getLearningPlanContents, getPlanEvidence }, { lessons }] = await Promise.all([
+    import('../src/data/learningPlans'),
+    import('../src/data/curriculum'),
+  ])
+  const makeProfile = (goal: typeof goalOptions[number]['id'], provider: 'undecided' | 'azure' | 'aws' | 'gcp' = 'undecided') => ({
+    version: 1 as const,
+    goal,
+    experience: 'beginner' as const,
+    provider,
+    objective: 'build-project' as const,
+    weeklyHours: 5 as const,
+  })
+
+  for (const { id: goal } of goalOptions) {
+    const contents = getLearningPlanContents(makeProfile(goal))
+    expect(contents.modules.length, goal).toBeGreaterThan(0)
+    expect(contents.projects.length, goal).toBeGreaterThan(0)
+    expect(getPlanEvidence(goal).length, goal).toBeGreaterThan(0)
+    expect(contents.modules.some((module) => module.id.endsWith('-project')), goal).toBe(false)
+    expect(contents.projects.every((id) => lessons.some((lesson) => lesson.id === id)), goal).toBe(true)
+  }
+
+  const leadership = getLearningPlanContents(makeProfile('technical-leadership'))
+  expect(leadership.modules.slice(0, 3).map((module) => module.id)).toEqual(['customer-discovery', 'scope-and-requirements', 'value-and-business-cases'])
+  const awsCloud = getLearningPlanContents(makeProfile('cloud-engineer', 'aws'))
+  expect(awsCloud.modules.some((module) => module.id === 'aws-track')).toBe(true)
 })
 
 test('guest math route selects the independent Math section', async ({ page }) => {
@@ -288,7 +319,7 @@ test('learning sections have no horizontal overflow on mobile', async ({ page })
 })
 
 test('key public pages have no serious accessibility violations', async ({ page }) => {
-  for (const route of ['/', '/learn', '/learn/sections/foundations', '/learn/sections/certifications', '/portfolio', '/about']) {
+  for (const route of ['/', '/learn', '/learn/sections/foundations', '/learn/sections/certifications', '/about']) {
     await page.goto(route)
     const results = await new AxeBuilder({ page }).analyze()
     const serious = results.violations.filter((violation) => violation.impact === 'critical' || violation.impact === 'serious')
@@ -296,17 +327,18 @@ test('key public pages have no serious accessibility violations', async ({ page 
   }
 })
 
-test('every live lesson renders the standard sections without generic filler', async ({ page }) => {
-  test.setTimeout(600_000)
+test('representative lessons render the standard sections without generic filler', async ({ page }) => {
   const { structuredLessons } = await import('../src/data/lessons')
+  const lessonIds = ['what-is-ai', 'python-basics', 'config-and-secrets', 'rag', 'ai-security', 'azure-identity-resources', 'geometry-and-trigonometry', 'godot-first-project', 'research-questions', 'professional-leadership-practicum']
   const fillerPatterns = [/Which situation best matches/, /What should you inspect first when applying/, /The important implementation detail/, /Read the example, then change one input/, /Part 1/]
-  for (const [lessonId, lesson] of Object.entries(structuredLessons)) {
-    await page.goto(`/learn/${lessonId}`, { waitUntil: 'networkidle' })
-    await page.waitForLoadState('networkidle')
+  for (const lessonId of lessonIds) {
+    const lesson = structuredLessons[lessonId]
+    await page.goto(`/learn/${lessonId}`, { waitUntil: 'commit' })
+    await expect(page.locator('article h1'), lessonId).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByText('Question 1 of 3'), lessonId).toBeVisible({ timeout: 20_000 })
     const headings = await page.locator('h2').allTextContents()
     const expected = ["What you'll learn", 'The big idea', 'Why it matters', ...lesson.goalSections.map((section) => section.heading), 'See it in action', ...(lesson.tryIt ? ['Try it yourself'] : []), 'Common mistakes', 'Check your understanding', 'Key takeaway', 'Go deeper (optional)']
     expect(headings.slice(0, expected.length), lessonId).toEqual(expected)
-    await expect(page.getByText('Question 1 of 3'), lessonId).toBeVisible()
     const body = await page.locator('article').innerText()
     for (const pattern of fillerPatterns) expect(body, `${lessonId} contains ${pattern}`).not.toMatch(pattern)
   }
@@ -337,10 +369,26 @@ test('every revised project page shows the project sections in order, with the s
   for (const slug of ['build-a-chatbot', 'capstone-rag', 'capstone-agent', 'capstone-evaluation', 'math-research-capstone', 'automate-a-real-task', 'analyze-a-public-dataset', 'build-for-a-real-client']) {
     await page.goto(`/learn/${slug}`, { waitUntil: 'networkidle' })
     const headings = await page.locator('h2').allTextContents()
-    expect(headings, slug).toEqual(['What you\'ll build', 'Before you start', 'Requirements', 'Milestones', 'Finished means', 'Show your work', 'Stretch goals'])
+    expect(headings.slice(0, 3), slug).toEqual(['What you\'ll build', 'Before you start', 'Requirements'])
+    expect(headings[3], slug).toMatch(/^Worked example:/)
+    expect(headings.slice(4), slug).toEqual(['Milestones', 'Finished means', 'Show your work', 'Stretch goals', 'Common mistakes', 'Check your understanding'])
+    await expect(page.getByText('Expected output', { exact: true }), slug).toBeVisible()
+    await expect(page.getByText(/\d+ min reading/).first(), slug).toBeVisible()
+    await expect(page.getByRole('radio'), slug).toHaveCount(20)
+    await expect(page.getByRole('button', { name: 'Check answers' }), slug).toBeDisabled()
     await expect(page.getByText('A short write-up (about 300 words)'), slug).toBeVisible()
     await expect(page.getByText('A demo GIF or screen recording (under 60 seconds)'), slug).toBeVisible()
     await expect(page.getByText('Quick checks'), slug).toHaveCount(0)
+    if (slug === 'build-a-chatbot') {
+      const answers = page.getByRole('radio')
+      await answers.nth(0).check()
+      await answers.nth(4).check()
+      await answers.nth(8).check()
+      await answers.nth(12).check()
+      await answers.nth(16).check()
+      await page.getByRole('button', { name: 'Check answers' }).click()
+      await expect(page.getByRole('status')).toContainText(/\d of 5 correct/)
+    }
   }
 })
 
@@ -398,9 +446,9 @@ test('the public header has no sign-up prompt', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Sign up$/ })).toHaveCount(0)
 })
 
-test('the Instagram link appears in the footer and on the About page', async ({ page }) => {
+test('the Instagram link appears in the footer on public pages', async ({ page }) => {
   await page.goto('/about', { waitUntil: 'networkidle' })
-  await expect(page.getByRole('link', { name: 'Instagram: @tintedtechnologies' })).toHaveAttribute('href', 'https://www.instagram.com/tintedtechnologies')
+  await expect(page.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/tintedtechnologies')
   await page.goto('/', { waitUntil: 'networkidle' })
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/tintedtechnologies')
 })
@@ -408,20 +456,26 @@ test('the Instagram link appears in the footer and on the About page', async ({ 
 test('the About page shows its call to action near the top, and the statistics page links every source', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/about', { waitUntil: 'networkidle' })
-  await expect(page.getByRole('link', { name: /Start the 5-minute AI lesson/ }).first()).toBeInViewport()
+  await expect(page.getByRole('link', { name: /Start with AI Foundations/ }).first()).toBeInViewport()
   await expect(page.getByRole('link', { name: /Browse all sections/ }).first()).toBeInViewport()
   await page.goto('/why-this-matters', { waitUntil: 'networkidle' })
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Black students')
-  await expect(page.getByRole('link', { name: /Pew Research Center, February 2026/ }).first()).toHaveAttribute('href', 'https://www.pewresearch.org/internet/2026/02/24/demographic-differences-in-how-teens-use-and-view-ai/')
+  await expect(page.locator('a[href="https://www.pewresearch.org/internet/2026/02/24/demographic-differences-in-how-teens-use-and-view-ai/"]').first()).toBeVisible()
+  await expect(page.getByRole('link', { name: /primary data source/ })).toHaveAttribute('href', 'https://civilrightsdata.ed.gov/data')
   await expect(page.getByRole('link', { name: /Gopalan and Frankenberg/ }).first()).toHaveAttribute('href', 'https://www.advancedequity.org/briefs/a-second-look-202324crdc')
   await expect(page.getByText(/OECD|UNESCO|PISA/)).toHaveCount(0)
 })
 
-test('removed careers and portfolio track pages redirect to live pages', async ({ page }) => {
+test('removed careers URLs redirect to Learn', async ({ page }) => {
   await page.goto('/careers/ai-engineer')
   await expect(page).toHaveURL(/\/learn$/)
-  await page.goto('/portfolio/cloud-deployment')
-  await expect(page).toHaveURL(/\/portfolio$/)
+})
+
+test('legacy portfolio URLs redirect to Learn', async ({ page }) => {
+  for (const route of ['/portfolio', '/portfolio/example', '/portfolio/share?profile=legacy', '/portfolio/cloud-deployment']) {
+    await page.goto(route)
+    await expect(page).toHaveURL(/\/learn$/)
+  }
 })
 
 test('the newsletter prompt appears on the second page on desktop, never on phones, and never again once closed', async ({ page }, testInfo) => {

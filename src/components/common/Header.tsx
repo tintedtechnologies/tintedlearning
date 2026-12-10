@@ -75,13 +75,11 @@ export function Header() {
   const displayUser = user ?? lastUser.current
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-cream/90 backdrop-blur">
-      <div className="shell flex h-20 items-center justify-between">
-        <Link to="/" className="group flex items-center gap-3" onClick={() => setIsOpen(false)}>
-          <img src="/tintedlearninglogo.png" alt="Tinted Learning logo" className="h-12 w-12 shrink-0 rounded-2xl object-contain transition-transform group-hover:-rotate-6" />
-          <span>
-            <span className="block font-display text-xl font-bold leading-none text-teal">Tinted Learning</span>
-          </span>
+    <header className="site-header sticky top-0 z-40 border-b border-line/80 bg-cream/90 backdrop-blur">
+      <div className="mx-auto flex h-20 w-full items-center justify-between px-2 sm:px-4">
+        <Link to="/" className="group flex items-center gap-1" onClick={() => setIsOpen(false)}>
+          <img src="/tintedlearninglogo.png" alt="" aria-hidden="true" className="h-16 w-16 shrink-0 object-contain" />
+          <span className="font-display text-xl font-bold leading-none text-ink">Tinted Learning</span>
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">

@@ -54,7 +54,7 @@ const lesson: StructuredLesson = {
     {
       heading: 'What a model file holds',
       paragraphs: [
-        'After training, the model is saved as a file. That file holds the learned settings, sometimes called weights, and the structure that tells the software how to use them. Anyone with the file and the right software can run the model, which is why models can be shared, copied, and downloaded.',
+        'After training, the learned settings, often called weights, are saved in a file. The architecture and configuration the software needs may be stored separately or packaged with the weights, depending on the format. Anyone with the required files and software can run the model, which is why models can be shared, copied, and downloaded.',
         'A saved model is not the same as the data it was trained on. The file does not normally contain the original examples, but it can still reflect them. A model file should be treated as valuable, and its license and source should be checked before it is used in a product.',
         'Keeping track of which model file is in use matters. When a team updates a model, it should record the version, the data it was trained on, and the date. Without that record, a change in results cannot be explained later.',
       ],
@@ -62,9 +62,9 @@ const lesson: StructuredLesson = {
         language: 'text',
         runnable: false,
         code: code`
-          model file: model.bin
+          model weights: model.bin
           learned settings (weights): 2.0, -0.7, 1.3, and many more
-          structure: 2 inputs, 3 hidden units, 1 output
+          architecture/config: 2 inputs, 3 hidden units, 1 output (may be separate)
           version: 1.4.0, trained on the March data set on 2026-03-02
           not inside: the original training examples
         `,
@@ -94,7 +94,7 @@ const lesson: StructuredLesson = {
     },
     steps: [
       { code: 'for _ in range(50): ...', explanation: 'Training is the slow loop. It runs once, and it changes the weight as it goes.' },
-      { code: 'saved_weight = round(weight, 2)', explanation: 'The learned setting is saved as a fixed value. This is the part a model file would hold.' },
+      { code: 'saved_weight = round(weight, 2)', explanation: 'The learned setting is saved as a fixed value. Model weights files store settings like this; architecture/config may be separate.' },
       { code: 'predictions = [saved_weight * x for x in new_inputs]', explanation: 'Inference. The saved weight is only read, never changed, so this step is quick and repeatable.' },
     ],
   },
@@ -132,9 +132,9 @@ const lesson: StructuredLesson = {
       answer: 0,
     },
     {
-      question: 'What does a model file usually hold?',
+      question: 'What do model weights files hold?',
       options: [
-        { text: 'The learned settings and the structure needed to use them', explanation: 'Yes. Those two parts are what a saved model needs to make predictions.' },
+        { text: 'The learned settings; architecture and configuration may be separate', explanation: 'Yes. Weight files store learned settings, while the format determines whether architecture/config is packaged with them or stored separately.' },
         { text: 'Every training example in full', explanation: 'A model file usually does not store the original examples, although it can reflect them.' },
         { text: 'A live connection to the internet', explanation: 'A model file is saved data. It does not keep a connection open.' },
         { text: 'A record of every user who has ever used it', explanation: 'A model file holds the model, not a history of users.' },

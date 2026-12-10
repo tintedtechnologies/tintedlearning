@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { NewsletterSignup } from './NewsletterSignup'
-import { analyticsMeasurementId, resetAnalyticsChoice } from './AnalyticsConsent'
+import { resetAnalyticsChoice } from './AnalyticsConsent'
 
 export function Footer() {
   return (
@@ -26,11 +26,11 @@ export function Footer() {
       </div>
       <div className="shell flex flex-col gap-3 border-t border-white/15 py-5 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
         <span>© 2026 Tinted Learning · A project by <a href="https://tintedtechnologies.com" className="underline hover:text-white" rel="noopener">Tinted Technologies LLC</a> · v{__APP_VERSION__}</span>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           <Link to="/terms" className="hover:text-white">Terms</Link>
           <Link to="/privacy" className="hover:text-white">Privacy</Link>
+          <button type="button" onClick={resetAnalyticsChoice} className="hover:text-white">Analytics settings</button>
           <a href="https://www.instagram.com/tintedtechnologies" target="_blank" rel="noreferrer" className="hover:text-white">Instagram</a>
-          {analyticsMeasurementId && <button type="button" onClick={resetAnalyticsChoice} className="hover:text-white">Analytics settings</button>}
         </div>
       </div>
     </footer>

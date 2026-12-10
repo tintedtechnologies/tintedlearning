@@ -71,7 +71,7 @@ export function NewsletterForm({ id, tone, onSubscribed }: NewsletterFormProps) 
     <form className="mt-4 flex max-w-sm flex-col gap-2 sm:flex-row" onSubmit={submit} noValidate>
       <label className="sr-only" htmlFor={id}>Email address</label>
       <input id={id} name={emailEntry} type="email" autoComplete="email" required placeholder="you@example.com" aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} className={`min-w-0 flex-1 rounded-full bg-white px-4 py-2 text-sm text-ink ${dark ? '' : 'border border-line'}`} />
-      <button type="submit" disabled={isSubmitting} className={`rounded-full px-4 py-2 text-sm font-bold disabled:opacity-60 ${dark ? 'bg-gold text-teal' : 'bg-teal text-white hover:bg-[#0c3432]'}`}>{isSubmitting ? 'Sending...' : 'Subscribe'}</button>
+      <button type="submit" disabled={isSubmitting} className={`rounded-full px-4 py-2 text-sm font-bold disabled:opacity-60 ${dark ? 'bg-gold text-cream' : 'bg-teal text-cream hover:bg-[#2EA043]'}`}>{isSubmitting ? 'Sending...' : 'Subscribe'}</button>
     </form>
     {error && <p id={`${id}-error`} className={`mt-2 text-xs ${dark ? 'text-gold' : 'font-bold text-red-700'}`} role="alert">{error}</p>}
   </>

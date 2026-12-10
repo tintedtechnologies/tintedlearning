@@ -17,6 +17,34 @@ const plan: ProjectPlan = {
   lessons: ['ai-apis', 'context-windows', 'system-prompts', 'build-an-api', 'config-and-secrets', 'logging', 'docker', 'ai-observability'],
   tools: ['Python 3.12 or newer, with a virtual environment', 'FastAPI and Uvicorn, installed from requirements.txt', 'A browser', 'Optional: a local model server, such as Ollama, for a free default', 'Docker Desktop, for the container step'],
   time: 'about 8 hours, plus the deploy',
+  workedExample: {
+    title: 'Keep only the latest exchanges',
+    input: code`
+      MAX_EXCHANGES = 2
+      history = [
+          {"role": "user", "content": "Order 1042?"},
+          {"role": "assistant", "content": "It shipped"},
+          {"role": "user", "content": "When?"},
+          {"role": "assistant", "content": "Yesterday"},
+      ]
+      recent = history[-(MAX_EXCHANGES * 2):]
+      print([message["content"] for message in recent])
+    `,
+    output: '[\'Order 1042?\', \'It shipped\', \'When?\', \'Yesterday\']',
+    explanation: 'Two exchanges contain four messages. Keep the system instruction separately, then send only these recent turns.',
+  },
+  commonMistakes: [
+    { mistake: 'Sending the entire conversation on every request.', fix: 'Keep the system instruction, then trim history to the configured number of recent exchanges before calling the model.' },
+    { mistake: 'Checking the rate limit after the model call.', fix: 'Reject an over-limit request before any provider call so it cannot spend tokens or money.' },
+    { mistake: 'Logging prompts and replies to debug failures.', fix: 'Log a request ID, status, and timing; never log private message or reply text.' },
+  ],
+  quiz: [
+    { question: 'When should the per-user rate limit be checked?', options: ['After the reply is generated', 'Before the model call', 'Only when the server starts', 'After writing the log'], answer: 1, explanation: 'Checking first prevents a refused request from using the model or incurring cost.' },
+    { question: 'What should a bounded chat request keep?', options: ['Every message since the account was created', 'Only the newest user message', 'The system instruction and the latest configured exchanges', 'The oldest messages because they came first'], answer: 2, explanation: 'The system instruction remains in place while older conversation turns are trimmed to the chosen limit.' },
+    { question: 'Which log entry is useful without exposing chat content?', options: ['Request ID, status, and elapsed time', 'The full prompt and answer', 'The customer message with their email', 'A screenshot of the conversation'], answer: 0, explanation: 'Operational metadata supports debugging while keeping private text out of logs.' },
+    { question: 'Where should a hosted model API key be kept?', options: ['In the Python source file', 'In an environment variable excluded from Git', 'In the browser page source', 'In the request log'], answer: 1, explanation: 'Configuration belongs outside the code and repository so the key is not published or logged.' },
+    { question: 'A provider call fails during a streamed reply. What should the page do?', options: ['Show the raw traceback and environment', 'Pretend the answer completed', 'Show a safe retry message and log a request ID and status', 'Print the API key to help debug'], answer: 2, explanation: 'The user gets a clear failure state while private configuration and message text stay out of logs.' },
+  ],
   requirements: [
     'Opens in a browser at one address, with a chat box and a clear error message',
     'Streams the reply, so the first words appear before the whole answer is ready',

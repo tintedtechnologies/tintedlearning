@@ -131,15 +131,17 @@ export const learningSections: LearningSection[] = [
     description: 'Learn Python from first programs through data work, testing, package design, and a complete developer project.',
     kind: 'learning',
     modules: [
-      only('computing-math', ['programming-and-data-workflows'], {
-        title: 'Programming Fundamentals',
-        description: 'Understand how code, data, experiments, and models fit together in a reproducible AI workflow.',
-      }),
-      only('python', [
+      only('programming-fundamentals', [
         'install-python-in-vs-code',
         'python-basics',
         'python-control-flow',
         'python-functions',
+        'programming-and-data-workflows',
+      ], {
+        title: 'Programming Fundamentals',
+        description: 'Start with Python setup, local file structure, values, conditions and functions, then connect the basics to a repeatable data workflow.',
+      }),
+      only('python', [
         'python-data-structures',
         'python-files-and-errors',
         'python-errors-and-debugging',
@@ -149,8 +151,8 @@ export const learningSections: LearningSection[] = [
         'python-reading-csv-files',
         'python-beginner-checkpoint',
       ], {
-        title: 'Python basics',
-        description: 'Write, run, and check small programs: values, decisions, loops, functions, text, files, CSV data, and a checkpoint tool.',
+        title: 'Python essentials',
+        description: 'Build on the fundamentals with data structures, files, debugging, packages, text, and CSV.',
       }),
     ],
   },
@@ -236,7 +238,7 @@ export const learningSections: LearningSection[] = [
   {
     id: 'projects',
     title: 'Projects',
-    description: 'Turn your learning into complete, inspectable work with code, evaluation, deployment, documentation, and portfolio evidence.',
+    description: 'Turn your learning into complete, inspectable work with code, evaluation, deployment, documentation, and project evidence.',
     kind: 'learning',
     modules: [all('starter-project'), all('developer-project'), all('data-project'), all('engineer-project'), all('architecture-project'), all('math-project'), all('client-project')],
   },

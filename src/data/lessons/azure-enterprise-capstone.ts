@@ -24,7 +24,7 @@ const lesson: StructuredLesson = {
     'Prove the deployment meets its requirements, then remove everything cleanly',
   ],
   bigIdea: "Infrastructure as code, or IaC, describes every cloud resource in files kept with the app, so the whole system can be created, reviewed, changed and deleted by running them, as the Foundations lesson introduced. The capstone rebuilds the Study Tracker you assembled by hand in the earlier lessons from a single Bicep file, Azure's language for describing resources. If you can delete everything and recreate it in minutes, you truly own the system.",
-  whyItMatters: "Ask a team that built its cloud setup by hand to recreate it in a new region, and the answer is usually weeks of clicking, guessing at old settings and discovering things nobody wrote down. A system described in code can be rebuilt by anyone, reviewed in a pull request before it changes, and compared against what is actually running. That, together with the diagram and decision record, is what turns a working project into a portfolio piece an employer can trust.",
+  whyItMatters: "Ask a team that built its cloud setup by hand to recreate it in a new region, and the answer is usually weeks of clicking, guessing at old settings and discovering things nobody wrote down. A system described in code can be rebuilt by anyone, reviewed in a pull request before it changes, and compared against what is actually running. That, together with the diagram and decision record, is what turns a working project into a work sample an employer can trust.",
   goalSections: [
     {
       heading: 'The architecture on one page',

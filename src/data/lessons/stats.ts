@@ -1,4 +1,6 @@
 import type { StructuredLesson } from '../../types/lesson'
+import type { GuidedProject } from '../../types/curriculum'
+import type { ProjectPlan } from '../../types/project'
 
 export const WORDS_PER_MINUTE = 200
 
@@ -19,8 +21,58 @@ export function explanationWordCount(lesson: StructuredLesson) {
   return countWords(parts.join(' '))
 }
 
-export function readingMinutes(lesson: StructuredLesson) {
-  return Math.max(1, Math.ceil(explanationWordCount(lesson) / WORDS_PER_MINUTE))
+export function readingMinutes(lesson: StructuredLesson, project?: GuidedProject) {
+  const readingParts = [
+    lesson.assumes,
+    ...lesson.goals,
+    ...lesson.mistakes.flatMap((item) => [item.mistake, item.fix]),
+    ...lesson.quiz.flatMap((question) => [question.question, ...question.options.flatMap((option) => [option.text, option.explanation])]),
+    lesson.takeaway,
+    ...(lesson.tryIt?.instructions ?? []),
+    lesson.tryIt?.evidencePrompt?.label,
+    lesson.tryIt?.evidencePrompt?.placeholder,
+    ...(lesson.underTheHood ? [lesson.underTheHood.heading, ...lesson.underTheHood.paragraphs] : []),
+  ]
+  const includedProject = lesson.tryIt?.project ?? project
+  const projectParts = includedProject ? guidedProjectReadingParts(includedProject) : []
+  const words = explanationWordCount(lesson) + countWords([...readingParts, ...projectParts].filter((part): part is string => Boolean(part)).join(' '))
+  return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE))
+}
+
+function guidedProjectReadingParts(project: GuidedProject) {
+  return [
+    project.goal,
+    ...project.prerequisites,
+    ...project.setup,
+    ...(project.files?.map((file) => file.purpose) ?? []),
+    ...(project.platformNotes ?? []),
+    ...project.steps.flatMap((step) => [step.title, ...step.instructions, step.checkpoint]),
+    ...(project.verification ?? []),
+    ...project.nextSteps,
+  ]
+}
+
+export function projectReadingMinutes(plan: ProjectPlan) {
+  const parts = [
+    plan.whatYouBuild,
+    plan.diagram,
+    ...plan.tools,
+    ...plan.requirements,
+    plan.workedExample.title,
+    plan.workedExample.input,
+    plan.workedExample.output,
+    plan.workedExample.explanation,
+    ...plan.commonMistakes.flatMap((item) => [item.mistake, item.fix]),
+    ...plan.quiz.flatMap((question) => [question.question, ...question.options, question.explanation]),
+    ...plan.milestones.flatMap((milestone) => [milestone.title, milestone.goal, ...milestone.hints, milestone.checkpoint]),
+    ...plan.finishedMeans,
+    plan.readmeTemplate,
+    ...plan.writeUpPrompts,
+    plan.demoGuidance,
+    plan.interviewGuidance,
+    ...plan.stretchGoals,
+  ]
+  return Math.max(1, Math.ceil(countWords(parts.join(' ')) / WORDS_PER_MINUTE))
 }
 
 export function underTheHoodWordCount(lesson: StructuredLesson) {
